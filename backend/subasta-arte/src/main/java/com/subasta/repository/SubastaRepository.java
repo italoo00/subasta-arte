@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface SubastaRepository extends JpaRepository<Subasta, Long> {
     List<Subasta> findByEstado(EstadoSubasta estado);
+
+    boolean existsByObraId(Long obraId);
 }
