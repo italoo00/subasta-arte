@@ -7,6 +7,8 @@ import com.subasta.entity.Puja;
 import com.subasta.entity.Subasta;
 import com.subasta.entity.Usuario;
 import com.subasta.exception.PujaException;
+import com.subasta.pattern.observer.EventoPuja;
+import com.subasta.pattern.observer.PublicadorPujas;
 import com.subasta.pattern.proxy.IPujaService;
 import com.subasta.pattern.strategy.SelectorEstrategiaIncremento;
 import com.subasta.repository.PujaRepository;
@@ -25,19 +27,22 @@ public class PujaService {
     private final PujaRepository pujaRepository;
     private final SubastaRepository subastaRepository;
     private final UsuarioRepository usuarioRepository;
-    private final IPujaService pujaProxy;
-    private final SelectorEstrategiaIncremento selectorEstrategia;
+    private final IPujaService pujaProxy; 
+    private final SelectorEstrategiaIncremento selectorEstrategia; 
+    private final PublicadorPujas publicadorPujas; 
 
     public PujaService(PujaRepository pujaRepository,
             SubastaRepository subastaRepository,
             UsuarioRepository usuarioRepository,
             IPujaService pujaProxy,
-            SelectorEstrategiaIncremento selectorEstrategia) {
+            SelectorEstrategiaIncremento selectorEstrategia,
+            PublicadorPujas publicadorPujas) {
         this.pujaRepository = pujaRepository;
         this.subastaRepository = subastaRepository;
         this.usuarioRepository = usuarioRepository;
         this.pujaProxy = pujaProxy;
         this.selectorEstrategia = selectorEstrategia;
+        this.publicadorPujas = publicadorPujas;
     }
 
     @Transactional
@@ -61,6 +66,13 @@ public class PujaService {
                     + subasta.getEstado(), HttpStatus.CONFLICT);
         }
 
+        // 3.1 Quien va ganando no puede volver a pujar
+        if (usuario.getId().equals(subasta.getPostorActualId())) {
+            throw new PujaException(
+                    "Ya tienes la puja más alta. Espera a que otro postor te supere.",
+                    HttpStatus.CONFLICT);
+        }
+
         // 4. Proxy: usuario verificado y no puja por su propia obra
         try {
             pujaProxy.realizarPuja(subastaId, usuario.getId(), request.getMonto().doubleValue());
@@ -68,24 +80,25 @@ public class PujaService {
             throw new PujaException(e.getMessage(), HttpStatus.FORBIDDEN);
         }
 
-        // 5. Strategy: la puja debe llegar al mínimo exigido
+        // 5.la puja debe llegar al mínimo exigido
         BigDecimal minimo = calcularMontoMinimo(subasta);
         if (request.getMonto().compareTo(minimo) < 0) {
             throw new PujaException("La puja debe ser de al menos " + minimo + ".",
                     HttpStatus.BAD_REQUEST);
         }
 
-        // 6. Guardar la puja
+        // 6. Guardar la puja 
+        Long postorAnteriorId = subasta.getPostorActualId();
+        BigDecimal precioAnterior = subasta.getPrecioActual();
+
         Puja puja = new Puja();
         puja.setSubasta(subasta);
         puja.setPostor(usuario);
         puja.setMonto(request.getMonto());
         puja = pujaRepository.save(puja);
 
-        // 7. Actualizar la subasta
-        subasta.setPrecioActual(puja.getMonto());
-        subasta.setPostorActualId(usuario.getId());
-        subastaRepository.save(subasta);
+        // 7. Observer: actualizar la subasta y avisar al superado
+        publicadorPujas.notificar(new EventoPuja(puja, subasta, postorAnteriorId, precioAnterior));
 
         return convertirAResponse(puja);
     }
@@ -102,10 +115,7 @@ public class PujaService {
     }
 
     private BigDecimal calcularMontoMinimo(Subasta subasta) {
-        // Si nadie ha pujado, la primera puja puede ser igual al precio base
-        if (subasta.getPostorActualId() == null) {
-            return subasta.getPrecioActual();
-        }
+        // Siempre se exige precio actual + incremento, incluso en la primera puja
         if (subasta.getTipoIncremento() == null || subasta.getValorIncremento() == null) {
             throw new PujaException("La subasta no tiene un incremento mínimo configurado.",
                     HttpStatus.CONFLICT);
