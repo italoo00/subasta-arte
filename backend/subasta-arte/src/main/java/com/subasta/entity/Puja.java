@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 @Table(name = "pujas")
 
 public class Puja {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -18,9 +18,10 @@ public class Puja {
     @JoinColumn(name = "subasta_id", nullable = false)
     private Subasta subasta;
 
-    // Provisional: cuando Antonio suba la entidad Usuario, esto pasa a ser una relación
-    @Column(nullable = false)
-    private Long postorId;
+    // Muchas pujas pertenecen a un solo usuario (el postor)
+    @ManyToOne
+    @JoinColumn(name = "postor_id", nullable = false)
+    private Usuario postor;
 
     @Column(nullable = false)
     private BigDecimal monto;
@@ -28,8 +29,7 @@ public class Puja {
     @Column(nullable = false)
     private LocalDateTime fechaPuja;
 
-    private Puja() {
-
+    public Puja() {
     }
 
     // Se completa sola la fecha al guardar la puja
@@ -57,12 +57,12 @@ public class Puja {
         this.subasta = subasta;
     }
 
-    public Long getPostorId() {
-        return postorId;
+    public Usuario getPostor() {
+        return postor;
     }
 
-    public void setPostorId(Long postorId) {
-        this.postorId = postorId;
+    public void setPostor(Usuario postor) {
+        this.postor = postor;
     }
 
     public BigDecimal getMonto() {
