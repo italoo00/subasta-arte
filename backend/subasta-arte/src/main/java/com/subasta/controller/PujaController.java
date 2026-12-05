@@ -36,6 +36,6 @@ public class PujaController {
     // Convierte el error en una respuesta JSON
     @ExceptionHandler(PujaException.class)
     public ResponseEntity<Map<String, String>> manejarError(PujaException e) {
-        return ResponseEntity.status(e.getEstado()).body(Map.of("mensaje", e.getMessage()));
+        return ResponseEntity.status(e.getEstado()).body(Map.of("message", e.getMessage()));
     }
 }
