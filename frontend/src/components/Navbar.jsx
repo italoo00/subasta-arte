@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { usuariosApi } from '../api/usuarios'
-import {
-  getUsuarioActivoId,
-  setUsuarioActivoId,
-} from '../utils/usuarioActivo'
+import {getUsuarioActivoId,setUsuarioActivoId,} from '../utils/usuarioActivo'
+import CampanaNotificaciones from './CampanaNotificaciones'
 
 function etiquetaUsuario(usuario) {
   const estado = usuario.verificado ? 'Verificado' : 'No verificado'
@@ -120,6 +118,7 @@ export default function Navbar() {
           </select>
         </div>
       </div>
+      <CampanaNotificaciones />
     </header>
   )
 }

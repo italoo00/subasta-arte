@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { subastasApi } from '../api/subastas'
 import EstadoBadge from '../components/EstadoBadge'
+import FormularioPuja from '../components/FormularioPuja'
+import HistorialPujas from '../components/HistorialPujas'
+import { usePolling } from '../hooks/usePolling'
 
 const formatoMoneda = new Intl.NumberFormat('es-PE', {
   style: 'currency',
@@ -18,6 +21,7 @@ export default function SubastaDetallePage() {
   const [subasta, setSubasta] = useState(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
+  const [versionPujas, setVersionPujas] = useState(0)
 
   useEffect(() => {
     let activo = true
@@ -44,6 +48,19 @@ export default function SubastaDetallePage() {
       activo = false
     }
   }, [id])
+
+  const recargarSubasta = useCallback(
+    () => subastasApi.obtener(id).then(setSubasta).catch(() => { }),
+    [id],
+  )
+
+  // Vuelve a pedir la subasta cada 4 segundos: actualiza el precio y el postor
+  usePolling(recargarSubasta, 4000, false)
+
+  async function alPujar() {
+    await recargarSubasta()
+    setVersionPujas((valor) => valor + 1)
+  }
 
   if (cargando) {
     return <p className="loading">Cargando subasta…</p>
@@ -158,9 +175,15 @@ export default function SubastaDetallePage() {
         </article>
       </div>
 
+      <FormularioPuja subasta={subasta} alPujar={alPujar} />
+      <HistorialPujas
+        key={subasta.id}
+        subastaId={subasta.id}
+        version={versionPujas}
+      />
+
       <p className="note">
-        La activación, el cierre, la adjudicación y las pujas se gestionan en
-        sus módulos correspondientes. Esta vista es solo informativa.
+        El precio y el historial se actualizan solos cada 4 segundos.
       </p>
     </section>
   )
