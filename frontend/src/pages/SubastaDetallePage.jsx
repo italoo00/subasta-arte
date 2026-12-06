@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { subastasApi } from '../api/subastas'
 import EstadoBadge from '../components/EstadoBadge'
+import HistorialPujas from '../components/HistorialPujas'
+import { usePolling } from '../hooks/usePolling'
 
 const formatoMoneda = new Intl.NumberFormat('es-PE', {
   style: 'currency',
@@ -44,6 +46,13 @@ export default function SubastaDetallePage() {
       activo = false
     }
   }, [id])
+
+  // Vuelve a pedir la subasta cada 4 segundos para actualizar el precio y el postor
+  usePolling(
+    () => subastasApi.obtener(id).then(setSubasta).catch(() => { }),
+    4000,
+    false,
+  )
 
   if (cargando) {
     return <p className="loading">Cargando subasta…</p>
@@ -158,9 +167,10 @@ export default function SubastaDetallePage() {
         </article>
       </div>
 
+      <HistorialPujas key={subasta.id} subastaId={subasta.id} />
+
       <p className="note">
-        La activación, el cierre, la adjudicación y las pujas se gestionan en
-        sus módulos correspondientes. Esta vista es solo informativa.
+        El precio y el historial se actualizan solos cada 4 segundos.
       </p>
     </section>
   )

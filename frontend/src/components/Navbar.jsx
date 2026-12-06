@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom'
+import CampanaNotificaciones from './CampanaNotificaciones'
 
 export default function Navbar() {
   return (
@@ -22,6 +23,8 @@ export default function Navbar() {
           Subastas
         </NavLink>
       </nav>
+
+      <CampanaNotificaciones />
     </header>
   )
 }
