@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { notificacionesApi } from '../api/notificaciones'
-import { useUsuarioActual } from '../context/UsuarioActualContext'
+import { useUsuarioActivoId } from '../hooks/useUsuarioActivoId'
 import { usePolling } from '../hooks/usePolling'
 import './pujas.css'
 
@@ -105,7 +105,7 @@ function Campana({ usuarioId }) {
 }
 
 export default function CampanaNotificaciones() {
-    const { usuarioId } = useUsuarioActual()
+    const usuarioId = useUsuarioActivoId()
 
     // Sin usuario, no se muestra. Con la key, al cambiar de usuario se reinicia todo.
     if (!usuarioId) {

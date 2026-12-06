@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { pujasApi } from '../api/pujas'
 import { usePolling } from '../hooks/usePolling'
 import './pujas.css'
@@ -13,22 +13,33 @@ const formatoFecha = new Intl.DateTimeFormat('es-PE', {
     timeStyle: 'medium',
 })
 
-export default function HistorialPujas({ subastaId }) {
+export default function HistorialPujas({ subastaId, version = 0 }) {
     const [pujas, setPujas] = useState([])
     const [cargando, setCargando] = useState(true)
     const [error, setError] = useState('')
 
-    // Pide el historial al montar y luego cada 4 segundos
-    usePolling(() =>
-        pujasApi
-            .listar(subastaId)
-            .then((datos) => {
-                setPujas(datos)
-                setError('')
-            })
-            .catch((excepcion) => setError(excepcion.message))
-            .finally(() => setCargando(false)),
+    const cargar = useCallback(
+        () =>
+            pujasApi
+                .listar(subastaId)
+                .then((datos) => {
+                    setPujas(datos)
+                    setError('')
+                })
+                .catch((excepcion) => setError(excepcion.message))
+                .finally(() => setCargando(false)),
+        [subastaId],
     )
+
+    // Al montar y luego cada 4 segundos
+    usePolling(cargar)
+
+    // Recarga inmediata cuando alguien puja
+    useEffect(() => {
+        if (version > 0) {
+            cargar()
+        }
+    }, [version, cargar])
 
     return (
         <article className="card historial-card">

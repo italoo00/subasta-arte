@@ -44,10 +44,42 @@
     font-size: 0.85rem;
 }
 
+/* Formulario de puja */
+.form-puja-card {
+    margin-top: 1.5rem;
+}
+
+.form-puja {
+    display: grid;
+    gap: 0.6rem;
+}
+
+.form-puja-ayuda {
+    margin: 0;
+    opacity: 0.85;
+}
+
+.form-puja-fila {
+    display: flex;
+    gap: 0.6rem;
+}
+
+.form-puja-fila input {
+    flex: 1;
+    padding: 0.55rem 0.75rem;
+}
+
+.puja-ok {
+    margin: 0;
+    color: #1a7f37;
+    font-weight: 600;
+}
+
 /* Campanita de notificaciones */
 .campana {
     position: relative;
-    margin-left: auto;
+    margin-left: 0.75rem;
+    flex-shrink: 0;
 }
 
 .campana-boton {
