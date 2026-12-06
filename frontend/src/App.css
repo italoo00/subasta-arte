@@ -42,10 +42,63 @@
   font-weight: 800;
 }
 
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
 .navbar-links {
   display: flex;
   align-items: center;
   gap: 0.35rem;
+}
+
+.usuario-activo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.usuario-activo label {
+  color: rgba(249, 250, 251, 0.72);
+  font-size: 0.8rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.usuario-activo select {
+  max-width: 17rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0.55rem;
+  background: #111827;
+  color: #f9fafb;
+  padding: 0.42rem 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.usuario-activo select:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+.usuario-activo select:focus {
+  border-color: #c084fc;
+  box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.24);
+}
+
+.usuario-activo select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.usuario-activo option {
+  background: #1f2937;
+  color: #f9fafb;
 }
 
 .nav-link {
@@ -488,6 +541,21 @@ tbody tr:hover {
     align-items: flex-start;
     flex-direction: column;
     gap: 0.75rem;
+  }
+
+  .navbar-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .usuario-activo {
+    flex: 1 1 12rem;
+    justify-content: flex-end;
+  }
+
+  .usuario-activo select {
+    flex: 1;
+    max-width: none;
   }
 
   .page-header {
