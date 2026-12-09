@@ -1,7 +1,10 @@
 package com.subasta.controller;
 
-import com.subasta.entity.Usuario;
+import com.subasta.dto.UsuarioRequest;
+import com.subasta.dto.UsuarioResponse;
 import com.subasta.service.UsuarioService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,32 +20,24 @@ public class UsuarioController {
         this.usuarioService = usuarioService;
     }
 
-    @PostMapping("/registro")
-    public ResponseEntity<Usuario> registrar(@RequestBody Usuario usuario) {
-        Usuario nuevoUsuario = usuarioService.registrarUsuario(usuario);
-        return ResponseEntity.ok(nuevoUsuario);
+    @PostMapping
+    public ResponseEntity<UsuarioResponse> registrar(@Valid @RequestBody UsuarioRequest request) {
+        UsuarioResponse creado = usuarioService.registrarUsuario(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }
 
     @GetMapping
-    public ResponseEntity<List<Usuario>> listar() {
+    public ResponseEntity<List<UsuarioResponse>> listar() {
         return ResponseEntity.ok(usuarioService.obtenerTodos());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Usuario> obtenerPorId(@PathVariable Long id) {
-        return usuarioService.obtenerPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<UsuarioResponse> obtenerPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(usuarioService.obtenerPorId(id));
     }
 
     @PutMapping("/{id}/verificar")
-    public ResponseEntity<Usuario> verificar(@PathVariable Long id) {
-        Usuario usuarioVerificado = usuarioService.verificarUsuario(id);
-        return ResponseEntity.ok(usuarioVerificado);
-    }
-    @PostMapping("/login")
-    public ResponseEntity<Usuario> login(@RequestBody Usuario credenciales) {
-        Usuario usuario = usuarioService.login(credenciales.getEmail(), credenciales.getPassword());
-        return ResponseEntity.ok(usuario);
+    public ResponseEntity<UsuarioResponse> verificar(@PathVariable Long id) {
+        return ResponseEntity.ok(usuarioService.verificarUsuario(id));
     }
 }

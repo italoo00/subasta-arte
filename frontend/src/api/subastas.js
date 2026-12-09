@@ -22,4 +22,16 @@ export const subastasApi = {
     apiRequest(`${RECURSO}/${id}`, {
       method: 'DELETE',
     }),
+  activar: (id) =>
+    apiRequest(`${RECURSO}/${id}/activar`, {
+      method: 'PUT',
+    }),
+  cerrar: (id) =>
+    apiRequest(`${RECURSO}/${id}/cerrar`, {
+      method: 'PUT',
+    }),
+  adjudicar: (id) =>
+    apiRequest(`${RECURSO}/${id}/adjudicar`, {
+      method: 'PUT',
+    }),
 }
