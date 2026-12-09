@@ -1,6 +1,6 @@
 package com.subasta.controller;
 
-import com.subasta.entity.Subasta;
+import com.subasta.dto.SubastaResponse;
 import com.subasta.service.SubastaCicloVidaService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,17 +16,17 @@ public class SubastaCicloVidaController {
     }
 
     @PutMapping("/{id}/activar")
-    public ResponseEntity<Subasta> activar(@PathVariable Long id) {
-        return ResponseEntity.ok(cicloVidaService.activarSubasta(id));
+    public ResponseEntity<SubastaResponse> activar(@PathVariable Long id) {
+        return ResponseEntity.ok(SubastaResponse.desde(cicloVidaService.activarSubasta(id)));
     }
 
     @PutMapping("/{id}/cerrar")
-    public ResponseEntity<Subasta> cerrar(@PathVariable Long id) {
-        return ResponseEntity.ok(cicloVidaService.cerrarSubasta(id));
+    public ResponseEntity<SubastaResponse> cerrar(@PathVariable Long id) {
+        return ResponseEntity.ok(SubastaResponse.desde(cicloVidaService.cerrarSubasta(id)));
     }
 
     @PutMapping("/{id}/adjudicar")
-    public ResponseEntity<Subasta> adjudicar(@PathVariable Long id) {
-        return ResponseEntity.ok(cicloVidaService.adjudicarSubasta(id));
+    public ResponseEntity<SubastaResponse> adjudicar(@PathVariable Long id) {
+        return ResponseEntity.ok(SubastaResponse.desde(cicloVidaService.adjudicarSubasta(id)));
     }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { usuariosApi } from '../api/usuarios'
-import {getUsuarioActivoId,setUsuarioActivoId,} from '../utils/usuarioActivo'
+import { getUsuarioActivoId, setUsuarioActivoId } from '../utils/usuarioActivo'
 import CampanaNotificaciones from './CampanaNotificaciones'
 
 function etiquetaUsuario(usuario) {
@@ -20,43 +20,50 @@ export default function Navbar() {
   useEffect(() => {
     let activo = true
 
-    usuariosApi
-      .listar()
-      .then((datos) => {
-        if (!activo) {
-          return
-        }
+    function cargar() {
+      usuariosApi
+        .listar()
+        .then((datos) => {
+          if (!activo) {
+            return
+          }
 
-        const lista = Array.isArray(datos) ? datos : []
-        setUsuarios(lista)
+          const lista = Array.isArray(datos) ? datos : []
+          setUsuarios(lista)
+          setErrorUsuarios('')
 
-        if (lista.length === 0) {
-          setUsuarioActivoIdState('')
-          setUsuarioActivoId(null)
-          return
-        }
+          if (lista.length === 0) {
+            setUsuarioActivoIdState('')
+            setUsuarioActivoId(null)
+            return
+          }
 
-        const guardado = getUsuarioActivoId()
-        const existeGuardado = lista.some((usuario) => usuario.id === guardado)
-        const seleccionado = existeGuardado ? guardado : lista[0].id
+          const guardado = getUsuarioActivoId()
+          const existeGuardado = lista.some((usuario) => usuario.id === guardado)
+          const seleccionado = existeGuardado ? guardado : lista[0].id
 
-        setUsuarioActivoIdState(seleccionado)
-        setUsuarioActivoId(seleccionado)
-      })
-      .catch((excepcion) => {
-        if (activo) {
-          setErrorUsuarios(excepcion.message)
-          setUsuarioActivoIdState('')
-        }
-      })
-      .finally(() => {
-        if (activo) {
-          setCargandoUsuarios(false)
-        }
-      })
+          setUsuarioActivoIdState(seleccionado)
+          setUsuarioActivoId(seleccionado)
+        })
+        .catch((excepcion) => {
+          if (activo) {
+            setErrorUsuarios(excepcion.message)
+            setUsuarioActivoIdState('')
+          }
+        })
+        .finally(() => {
+          if (activo) {
+            setCargandoUsuarios(false)
+          }
+        })
+    }
+
+    cargar()
+    window.addEventListener('usuarios-actualizados', cargar)
 
     return () => {
       activo = false
+      window.removeEventListener('usuarios-actualizados', cargar)
     }
   }, [])
 
@@ -88,6 +95,12 @@ export default function Navbar() {
             className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
           >
             Subastas
+          </NavLink>
+          <NavLink
+            to="/usuarios"
+            className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+          >
+            Usuarios
           </NavLink>
         </nav>
 

@@ -3,6 +3,7 @@ import Navbar from './components/Navbar'
 import ObrasPage from './pages/ObrasPage'
 import SubastaDetallePage from './pages/SubastaDetallePage'
 import SubastasPage from './pages/SubastasPage'
+import UsuariosPage from './pages/UsuariosPage'
 import './App.css'
 
 function App() {
@@ -15,6 +16,7 @@ function App() {
           <Route path="/obras" element={<ObrasPage />} />
           <Route path="/subastas" element={<SubastasPage />} />
           <Route path="/subastas/:id" element={<SubastaDetallePage />} />
+          <Route path="/usuarios" element={<UsuariosPage />} />
           <Route path="*" element={<Navigate to="/obras" replace />} />
         </Routes>
       </main>

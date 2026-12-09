@@ -21,6 +21,9 @@ export default function SubastaDetallePage() {
   const [subasta, setSubasta] = useState(null)
   const [cargando, setCargando] = useState(true)
   const [error, setError] = useState('')
+  const [mensajeEstado, setMensajeEstado] = useState('')
+  const [errorEstado, setErrorEstado] = useState('')
+  const [procesandoEstado, setProcesandoEstado] = useState(false)
   const [versionPujas, setVersionPujas] = useState(0)
 
   useEffect(() => {
@@ -50,16 +53,31 @@ export default function SubastaDetallePage() {
   }, [id])
 
   const recargarSubasta = useCallback(
-    () => subastasApi.obtener(id).then(setSubasta).catch(() => { }),
+    () => subastasApi.obtener(id).then(setSubasta).catch(() => {}),
     [id],
   )
 
-  // Vuelve a pedir la subasta cada 4 segundos: actualiza el precio y el postor
   usePolling(recargarSubasta, 4000, false)
 
   async function alPujar() {
     await recargarSubasta()
     setVersionPujas((valor) => valor + 1)
+  }
+
+  async function cambiarEstado(accion, textoExito) {
+    setErrorEstado('')
+    setMensajeEstado('')
+    setProcesandoEstado(true)
+
+    try {
+      const actualizada = await accion(id)
+      setSubasta(actualizada)
+      setMensajeEstado(textoExito)
+    } catch (excepcion) {
+      setErrorEstado(excepcion.message)
+    } finally {
+      setProcesandoEstado(false)
+    }
   }
 
   if (cargando) {
@@ -97,6 +115,71 @@ export default function SubastaDetallePage() {
         </div>
         <EstadoBadge estado={subasta.estado} />
       </div>
+
+      {/* Control del Ciclo de Vida (Patrón State) */}
+      <article className="card" style={{ marginBottom: '1.5rem' }}>
+        <div className="card-header">
+          <h2>Control del ciclo de vida ({subasta.estado})</h2>
+        </div>
+
+        {errorEstado && <p className="message message-error">{errorEstado}</p>}
+        {mensajeEstado && <p className="message message-success">{mensajeEstado}</p>}
+
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          {subasta.estado === 'PROGRAMADA' && (
+            <button
+              type="button"
+              className="button button-primary"
+              disabled={procesandoEstado}
+              onClick={() =>
+                cambiarEstado(subastasApi.activar, 'La subasta ahora está ACTIVA.')
+              }
+            >
+              {procesandoEstado ? 'Procesando…' : 'Activar subasta'}
+            </button>
+          )}
+
+          {subasta.estado === 'ACTIVA' && (
+            <button
+              type="button"
+              className="button button-secondary"
+              disabled={procesandoEstado}
+              onClick={() =>
+                cambiarEstado(subastasApi.cerrar, 'La subasta ha sido CERRADA.')
+              }
+            >
+              {procesandoEstado ? 'Procesando…' : 'Cerrar subasta'}
+            </button>
+          )}
+
+          {subasta.estado === 'CERRADA' && (
+            <button
+              type="button"
+              className="button button-primary"
+              disabled={procesandoEstado}
+              onClick={() =>
+                cambiarEstado(
+                  subastasApi.adjudicar,
+                  'La subasta ha sido ADJUDICADA al postor ganador.',
+                )
+              }
+            >
+              {procesandoEstado ? 'Procesando…' : 'Adjudicar subasta'}
+            </button>
+          )}
+
+          {subasta.estado === 'ADJUDICADA' && (
+            <p>
+              Subasta finalizada y adjudicada al{' '}
+              <strong>Usuario #{subasta.ganadorId}</strong> por{' '}
+              <strong>
+                {formatoMoneda.format(subasta.montoFinal ?? subasta.precioActual)}
+              </strong>
+              .
+            </p>
+          )}
+        </div>
+      </article>
 
       <div className="detail-grid">
         <article className="card">
@@ -143,6 +226,20 @@ export default function SubastaDetallePage() {
                   : `Usuario #${subasta.postorActualId}`}
               </dd>
             </div>
+            {subasta.estado === 'ADJUDICADA' && (
+              <>
+                <div>
+                  <dt>Ganador</dt>
+                  <dd>Usuario #{subasta.ganadorId}</dd>
+                </div>
+                <div>
+                  <dt>Monto final</dt>
+                  <dd className="money">
+                    {formatoMoneda.format(subasta.montoFinal)}
+                  </dd>
+                </div>
+              </>
+            )}
           </dl>
         </article>
 

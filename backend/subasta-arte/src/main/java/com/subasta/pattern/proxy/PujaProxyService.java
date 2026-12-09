@@ -3,8 +3,10 @@ package com.subasta.pattern.proxy;
 import com.subasta.entity.Obra;
 import com.subasta.entity.Subasta;
 import com.subasta.entity.Usuario;
+import com.subasta.exception.NegocioException;
 import com.subasta.repository.SubastaRepository;
 import com.subasta.repository.UsuarioRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -21,28 +23,31 @@ public class PujaProxyService implements IPujaService {
 
     @Override
     public void realizarPuja(Long subastaId, Long usuarioId, Double monto) {
-        // Regla 1: Validar que el usuario exista y esté verificado
-        Usuario usuario = usuarioRepository.findById(usuarioId)
-                .orElseThrow(() -> new RuntimeException("El usuario no existe."));
-
-        if (!usuario.isVerificado()) {
-            throw new RuntimeException("Acceso denegado: El usuario debe estar verificado para poder pujar.");
+        if (subastaId == null || usuarioId == null || monto == null || monto <= 0) {
+            throw new NegocioException("Datos de puja inválidos para validar acceso.", HttpStatus.BAD_REQUEST);
         }
 
-        // Obtener la subasta y su obra asociada
+        // 1. Validar que el usuario exista
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new NegocioException("El usuario no existe.", HttpStatus.NOT_FOUND));
+
+        // 2. Validar que el usuario esté verificado
+        if (!usuario.isVerificado()) {
+            throw new NegocioException("Acceso denegado: el usuario debe estar verificado para pujar.", HttpStatus.FORBIDDEN);
+        }
+
+        // Obtener subasta y obra asociada
         Subasta subasta = subastaRepository.findById(subastaId)
-                .orElseThrow(() -> new RuntimeException("La subasta no existe."));
+                .orElseThrow(() -> new NegocioException("La subasta no existe.", HttpStatus.NOT_FOUND));
 
         Obra obra = subasta.getObra();
         if (obra == null) {
-            throw new RuntimeException("La obra de la subasta no fue encontrada.");
+            throw new NegocioException("La obra asociada a la subasta no existe.", HttpStatus.NOT_FOUND);
         }
 
-        // Regla 2: Prohibición estricta de pujar por la propia obra
+        // 3. Validar que el usuario no sea el dueño de la obra
         if (obra.getPropietarioId() != null && obra.getPropietarioId().equals(usuarioId)) {
-            throw new RuntimeException("Acceso denegado: No puedes pujar por tu propia obra.");
+            throw new NegocioException("Acceso denegado: no puedes pujar por tu propia obra.", HttpStatus.FORBIDDEN);
         }
-
-        System.out.println("Proxy: Validación exitosa para el usuario " + usuarioId + " en la subasta " + subastaId);
     }
 }

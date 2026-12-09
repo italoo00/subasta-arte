@@ -17,7 +17,9 @@ public record SubastaResponse(
         BigDecimal precioActual,
         String tipoIncremento,
         BigDecimal valorIncremento,
-        Long postorActualId
+        Long postorActualId,
+        Long ganadorId,
+        BigDecimal montoFinal
 ) {
 
     public static SubastaResponse desde(Subasta subasta) {
@@ -32,7 +34,9 @@ public record SubastaResponse(
                 subasta.getPrecioActual(),
                 subasta.getTipoIncremento(),
                 subasta.getValorIncremento(),
-                subasta.getPostorActualId()
+                subasta.getPostorActualId(),
+                subasta.getGanadorId(),
+                subasta.getMontoFinal()
         );
     }
 }

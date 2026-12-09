@@ -42,6 +42,10 @@ public class Subasta {
     // ID del postor que va ganando actualmente (útil para Observer y adjudicación)
     private Long postorActualId;
 
+    // Datos finales al adjudicar la subasta
+    private Long ganadorId;
+    private BigDecimal montoFinal;
+
     public Subasta() {
     }
 
@@ -78,4 +82,10 @@ public class Subasta {
 
     public Long getPostorActualId() { return postorActualId; }
     public void setPostorActualId(Long postorActualId) { this.postorActualId = postorActualId; }
+
+    public Long getGanadorId() { return ganadorId; }
+    public void setGanadorId(Long ganadorId) { this.ganadorId = ganadorId; }
+
+    public BigDecimal getMontoFinal() { return montoFinal; }
+    public void setMontoFinal(BigDecimal montoFinal) { this.montoFinal = montoFinal; }
 }

@@ -1,11 +1,15 @@
 package com.subasta.service;
 
+import com.subasta.dto.UsuarioRequest;
+import com.subasta.dto.UsuarioResponse;
 import com.subasta.entity.Usuario;
+import com.subasta.exception.NegocioException;
 import com.subasta.repository.UsuarioRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class UsuarioService {
@@ -16,38 +20,73 @@ public class UsuarioService {
         this.usuarioRepository = usuarioRepository;
     }
 
-    public Usuario registrarUsuario(Usuario usuario) {
-        if (usuarioRepository.existsByUsername(usuario.getUsername())) {
-            throw new RuntimeException("El nombre de usuario ya está registrado.");
+    @Transactional
+    public UsuarioResponse registrarUsuario(UsuarioRequest request) {
+        if (request == null) {
+            throw new NegocioException("Los datos del usuario son obligatorios.", HttpStatus.BAD_REQUEST);
         }
-        if (usuarioRepository.existsByEmail(usuario.getEmail())) {
-            throw new RuntimeException("El correo electrónico ya está registrado.");
+
+        String username = request.getUsername() != null ? request.getUsername().trim() : "";
+        String email = request.getEmail() != null ? request.getEmail().trim().toLowerCase() : "";
+
+        if (username.isEmpty() || email.isEmpty()) {
+            throw new NegocioException("Debes indicar username y email válidos.", HttpStatus.BAD_REQUEST);
         }
-        return usuarioRepository.save(usuario);
+
+        if (usuarioRepository.existsByUsername(username)) {
+            throw new NegocioException("El nombre de usuario ya está registrado.", HttpStatus.CONFLICT);
+        }
+        if (usuarioRepository.existsByEmail(email)) {
+            throw new NegocioException("El correo electrónico ya está registrado.", HttpStatus.CONFLICT);
+        }
+
+        Usuario usuario = new Usuario();
+        usuario.setUsername(username);
+        usuario.setEmail(email);
+        String password = (request.getPassword() != null && !request.getPassword().isBlank())
+                ? request.getPassword()
+                : "SIN_LOGIN_DEFAULT";
+        usuario.setPassword(password);
+        usuario.setVerificado(false);
+
+        Usuario guardado = usuarioRepository.save(usuario);
+        return convertirAResponse(guardado);
     }
 
-    public List<Usuario> obtenerTodos() {
-        return usuarioRepository.findAll();
+    @Transactional(readOnly = true)
+    public List<UsuarioResponse> obtenerTodos() {
+        return usuarioRepository.findAll().stream()
+                .map(this::convertirAResponse)
+                .toList();
     }
 
-    public Optional<Usuario> obtenerPorId(Long id) {
-        return usuarioRepository.findById(id);
-    }
-
-    public Usuario verificarUsuario(Long id) {
+    @Transactional(readOnly = true)
+    public UsuarioResponse obtenerPorId(Long id) {
         Usuario usuario = usuarioRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-        usuario.setVerificado(true);
-        return usuarioRepository.save(usuario);
+                .orElseThrow(() -> new NegocioException("Usuario no encontrado con ID: " + id, HttpStatus.NOT_FOUND));
+        return convertirAResponse(usuario);
     }
-    public Usuario login(String email, String password) {
-        Usuario usuario = usuarioRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Credenciales inválidas."));
 
-        if (!usuario.getPassword().equals(password)) {
-            throw new RuntimeException("Credenciales inválidas.");
+    @Transactional
+    public UsuarioResponse verificarUsuario(Long id) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new NegocioException("Usuario no encontrado con ID: " + id, HttpStatus.NOT_FOUND));
+
+        if (usuario.isVerificado()) {
+            throw new NegocioException("El usuario ya se encuentra verificado.", HttpStatus.CONFLICT);
         }
 
-        return usuario;
+        usuario.setVerificado(true);
+        Usuario actualizado = usuarioRepository.save(usuario);
+        return convertirAResponse(actualizado);
+    }
+
+    private UsuarioResponse convertirAResponse(Usuario usuario) {
+        return new UsuarioResponse(
+                usuario.getId(),
+                usuario.getUsername(),
+                usuario.getEmail(),
+                usuario.isVerificado()
+        );
     }
 }
