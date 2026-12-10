@@ -21,8 +21,10 @@ public class UsuarioController {
     }
 
     @PostMapping
-    public ResponseEntity<UsuarioResponse> registrar(@Valid @RequestBody UsuarioRequest request) {
-        UsuarioResponse creado = usuarioService.registrarUsuario(request);
+    public ResponseEntity<UsuarioResponse> registrar(
+            @RequestHeader(value = "X-Usuario-Id", required = false) Long solicitanteId,
+            @Valid @RequestBody UsuarioRequest request) {
+        UsuarioResponse creado = usuarioService.registrarUsuario(request, solicitanteId);
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }
 
@@ -37,7 +39,9 @@ public class UsuarioController {
     }
 
     @PutMapping("/{id}/verificar")
-    public ResponseEntity<UsuarioResponse> verificar(@PathVariable Long id) {
-        return ResponseEntity.ok(usuarioService.verificarUsuario(id));
+    public ResponseEntity<UsuarioResponse> verificar(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-Usuario-Id", required = false) Long solicitanteId) {
+        return ResponseEntity.ok(usuarioService.verificarUsuario(id, solicitanteId));
     }
 }

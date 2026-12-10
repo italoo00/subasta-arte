@@ -11,10 +11,11 @@ public record ObraResponse(
         String descripcion,
         String imagenUrl,
         BigDecimal precioBase,
-        Long propietarioId
+        Long propietarioId,
+        String propietarioUsername
 ) {
 
-    public static ObraResponse desde(Obra obra) {
+    public static ObraResponse desde(Obra obra, String propietarioUsername) {
         return new ObraResponse(
                 obra.getId(),
                 obra.getTitulo(),
@@ -22,7 +23,8 @@ public record ObraResponse(
                 obra.getDescripcion(),
                 obra.getImagenUrl(),
                 obra.getPrecioBase(),
-                obra.getPropietarioId()
+                obra.getPropietarioId(),
+                propietarioUsername
         );
     }
 }

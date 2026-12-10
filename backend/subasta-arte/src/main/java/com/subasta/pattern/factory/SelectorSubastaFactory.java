@@ -17,10 +17,6 @@ public class SelectorSubastaFactory {
         }
     }
 
-    public SubastaFactory obtener(String tipoSubasta) {
-        return obtener(TipoSubasta.desde(tipoSubasta));
-    }
-
     public SubastaFactory obtener(TipoSubasta tipoSubasta) {
         SubastaFactory fabrica = fabricas.get(tipoSubasta);
         if (fabrica == null) {

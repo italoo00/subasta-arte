@@ -57,23 +57,24 @@ export default function FormSubasta({
     <form className="card form-card" onSubmit={enviar}>
       <div className="card-header">
         <div>
-          <h2>Nueva subasta</h2>
+          <h2>Abrir nueva subasta</h2>
           <p className="muted">
-            Se creará en estado PROGRAMADA. Las transiciones de estado se
-            gestionan desde el módulo de ciclo de vida.
+            El lote ingresará a la sala en estado PROGRAMADA. La apertura, el
+            cierre y la adjudicación se gestionan desde el ciclo de vida.
           </p>
         </div>
       </div>
 
       {sinObras && (
         <p className="message message-error">
-          Primero registra al menos una obra para poder crear una subasta.
+          Primero incorpora al menos una pieza al catálogo para abrir una
+          subasta.
         </p>
       )}
 
       <div className="form-grid">
         <div className="field full">
-          <label htmlFor="obraId">Obra</label>
+          <label htmlFor="obraId">Pieza del lote</label>
           <select
             id="obraId"
             name="obraId"
@@ -82,17 +83,17 @@ export default function FormSubasta({
             required
             disabled={sinObras}
           >
-            {sinObras && <option value="">Sin obras disponibles</option>}
+            {sinObras && <option value="">Sin piezas disponibles</option>}
             {obras.map((obra) => (
               <option key={obra.id} value={obra.id}>
-                #{obra.id} · {obra.titulo} — {obra.artista}
+                Pieza #{obra.id} · {obra.titulo} — {obra.artista}
               </option>
             ))}
           </select>
         </div>
 
         <div className="field">
-          <label htmlFor="fechaInicio">Fecha de inicio</label>
+          <label htmlFor="fechaInicio">Apertura de la sesión</label>
           <input
             id="fechaInicio"
             name="fechaInicio"
@@ -104,7 +105,7 @@ export default function FormSubasta({
         </div>
 
         <div className="field">
-          <label htmlFor="fechaFin">Fecha de fin</label>
+          <label htmlFor="fechaFin">Cierre de la sesión</label>
           <input
             id="fechaFin"
             name="fechaFin"
@@ -116,14 +117,14 @@ export default function FormSubasta({
         </div>
 
         <div className="field">
-          <label htmlFor="tipoSubasta">Tipo de subasta</label>
+          <label htmlFor="tipoSubasta">Modalidad de subasta</label>
           <select
             id="tipoSubasta"
             name="tipoSubasta"
             value={formulario.tipoSubasta}
             onChange={cambiar}
           >
-            <option value="NORMAL">Normal</option>
+            <option value="NORMAL">Subasta abierta</option>
             <option value="RESERVA">Con precio de reserva</option>
           </select>
         </div>
@@ -147,7 +148,7 @@ export default function FormSubasta({
         </div>
 
         <div className="field">
-          <label htmlFor="tipoIncremento">Tipo de incremento</label>
+          <label htmlFor="tipoIncremento">Esquema de incremento</label>
           <select
             id="tipoIncremento"
             name="tipoIncremento"
@@ -160,7 +161,7 @@ export default function FormSubasta({
         </div>
 
         <div className="field">
-          <label htmlFor="valorIncremento">Valor del incremento</label>
+          <label htmlFor="valorIncremento">Incremento por puja</label>
           <input
             id="valorIncremento"
             name="valorIncremento"
@@ -191,7 +192,7 @@ export default function FormSubasta({
           className="button button-primary"
           disabled={guardando || sinObras}
         >
-          {guardando ? 'Guardando…' : 'Guardar subasta'}
+          {guardando ? 'Abriendo…' : 'Programar subasta'}
         </button>
       </div>
     </form>

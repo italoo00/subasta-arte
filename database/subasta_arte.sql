@@ -1,7 +1,9 @@
 -- =====================================================================
--- Subasta de Obras de Arte - Script de base de datos MySQL 8 (XAMPP)
+-- Subasta de Obras de Arte - Script de ESTRUCTURA MySQL 8 (XAMPP)
 -- Base: subasta_arte
 -- Codificación: utf8mb4
+-- Los datos de demostración están en:
+--   backend/subasta-arte/src/main/resources/seed.sql
 -- =====================================================================
 
 CREATE DATABASE IF NOT EXISTS subasta_arte
@@ -61,11 +63,14 @@ CREATE TABLE IF NOT EXISTS subastas (
     tipo_incremento     VARCHAR(255)   NULL,
     valor_incremento    DECIMAL(38, 2) NULL,
     postor_actual_id    BIGINT         NULL,
+    ganador_id          BIGINT         NULL,
+    monto_final         DECIMAL(38, 2) NULL,
     PRIMARY KEY (id),
     UNIQUE KEY uk_subastas_obra (obra_id),
     KEY idx_subastas_estado (estado),
     KEY idx_subastas_fechas (fecha_inicio, fecha_fin),
     KEY idx_subastas_postor_actual (postor_actual_id),
+    KEY idx_subastas_ganador (ganador_id),
     CONSTRAINT fk_subastas_obra
         FOREIGN KEY (obra_id) REFERENCES obras (id),
     CONSTRAINT chk_subastas_fechas CHECK (fecha_fin > fecha_inicio),
@@ -98,7 +103,30 @@ CREATE TABLE IF NOT EXISTS pujas (
     KEY idx_pujas_postor (postor_id),
     CONSTRAINT fk_pujas_subasta
         FOREIGN KEY (subasta_id) REFERENCES subastas (id),
+    CONSTRAINT fk_pujas_postor
+        FOREIGN KEY (postor_id) REFERENCES usuarios (id),
     CONSTRAINT chk_pujas_monto CHECK (monto > 0)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Notificaciones (patrón Observer al superar una puja)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS notificaciones (
+    id          BIGINT       NOT NULL AUTO_INCREMENT,
+    usuario_id  BIGINT       NOT NULL,
+    subasta_id  BIGINT       NOT NULL,
+    mensaje     VARCHAR(500) NOT NULL,
+    fecha       DATETIME(6)  NOT NULL,
+    leida       BIT(1)       NOT NULL DEFAULT b'0',
+    PRIMARY KEY (id),
+    KEY idx_notificaciones_usuario (usuario_id, leida, fecha),
+    KEY idx_notificaciones_subasta (subasta_id),
+    CONSTRAINT fk_notificaciones_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuarios (id),
+    CONSTRAINT fk_notificaciones_subasta
+        FOREIGN KEY (subasta_id) REFERENCES subastas (id)
 ) ENGINE = InnoDB
   DEFAULT CHARSET = utf8mb4
   COLLATE = utf8mb4_unicode_ci;

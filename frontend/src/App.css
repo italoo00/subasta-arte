@@ -15,109 +15,197 @@
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-  padding: 0.9rem clamp(1rem, 4vw, 3rem);
-  background: #1f2937;
-  color: #f9fafb;
-  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.18);
+  padding: 0.85rem clamp(1rem, 4vw, 3rem);
+  background: var(--tinta);
+  color: #f7f4ef;
+  border-bottom: 1px solid #3a3531;
+}
+
+.navbar::after {
+  display: none;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.7rem;
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  gap: 0.75rem;
+  border-radius: 0;
+  transition: opacity 140ms ease;
+}
+
+.brand:hover {
+  opacity: 0.9;
 }
 
 .brand-mark {
   display: inline-grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.6rem;
-  background: #c084fc;
-  color: #1f2937;
-  font-size: 0.78rem;
-  font-weight: 800;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid #4a433d;
+  border-radius: 4px;
+  background: transparent;
+  box-shadow: none;
+  transition: border-color 160ms ease;
+}
+
+.brand:hover .brand-mark {
+  transform: none;
+  border-color: #7a6d62;
+  box-shadow: none;
+}
+
+.brand-mark svg {
+  display: block;
+  width: 1.65rem;
+  height: 1.65rem;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.brand-name {
+  color: #f7f4ef;
+  font-family: var(--fuente-editorial);
+  font-size: 1.08rem;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: 0;
+}
+
+.brand-tagline {
+  color: #b3a7a9;
+  font-size: 0.55rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
 }
 
 .navbar-actions {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 1.4rem;
   flex-wrap: wrap;
 }
 
 .navbar-links {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 1.35rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.nav-link {
+  padding: 0.25rem 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  color: #b3aca5;
+  font-size: 0.89rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.nav-link:hover {
+  color: #ffffff;
+  background: transparent;
+}
+
+.nav-link.active {
+  color: #ffffff;
+  border-bottom-color: #b98c9a;
+  background: transparent;
+  box-shadow: none;
 }
 
 .usuario-activo {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  padding: 0.28rem 0.3rem 0.28rem 0.65rem;
+  border: 1px solid #413b36;
+  border-radius: 4px;
+  background: #2c2825;
+  box-shadow: none;
 }
 
 .usuario-activo label {
-  color: rgba(249, 250, 251, 0.72);
-  font-size: 0.8rem;
-  font-weight: 650;
+  color: #a9a29b;
+  font-size: 0.75rem;
+  font-weight: 600;
   white-space: nowrap;
+}
+
+.usuario-activo-dot {
+  flex: 0 0 auto;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #8a837b;
+}
+
+.usuario-activo-dot-verificado {
+  background: #6f9a7c;
+}
+
+.usuario-activo-dot-sin-verificar {
+  background: #b79052;
+}
+
+.usuario-activo-dot-cargando {
+  background: #8a837b;
+  animation: usuario-dot-pulso 1.6s ease-in-out infinite;
+}
+
+@keyframes usuario-dot-pulso {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 .usuario-activo select {
   max-width: 17rem;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 0.55rem;
-  background: #111827;
-  color: #f9fafb;
-  padding: 0.42rem 0.6rem;
-  font-size: 0.82rem;
-  font-weight: 600;
+  border: 1px solid #4a433d;
+  border-radius: 3px;
+  background: #1b1816;
+  color: #f7f4ef;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.79rem;
+  font-weight: 500;
   cursor: pointer;
   outline: none;
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  transition: border-color 140ms ease;
 }
 
 .usuario-activo select:hover:not(:disabled) {
-  border-color: rgba(255, 255, 255, 0.38);
+  border-color: #7a6d62;
 }
 
 .usuario-activo select:focus {
-  border-color: #c084fc;
-  box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.24);
+  border-color: #b98c9a;
+  box-shadow: 0 0 0 2px rgba(185, 140, 154, 0.2);
 }
 
 .usuario-activo select:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 0.55;
 }
 
 .usuario-activo option {
-  background: #1f2937;
-  color: #f9fafb;
-}
-
-.nav-link {
-  padding: 0.5rem 0.9rem;
-  border-radius: 999px;
-  color: rgba(249, 250, 251, 0.72);
-  font-size: 0.92rem;
-  font-weight: 600;
-  transition: background 140ms ease, color 140ms ease;
-}
-
-.nav-link:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.nav-link.active {
-  color: #1f2937;
-  background: #f9fafb;
+  background: #242120;
+  color: #f7f4ef;
 }
 
 /* ------------------------------------------------------------------ */
@@ -127,6 +215,14 @@
   width: min(1200px, 100%);
   margin: 0 auto;
   padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 2rem) 4rem;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fuente-editorial);
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 .page-header {
@@ -149,6 +245,87 @@
   color: #6b7280;
 }
 
+/* ------------------------------------------------------------------ */
+/* Encabezado de sección                                              */
+/* ------------------------------------------------------------------ */
+.page-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
+  padding: 0 0 1.15rem;
+  border: 0;
+  border-bottom: 1px solid var(--borde);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.page-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.page-hero-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--acento);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.page-hero-badge::before {
+  display: none;
+}
+
+.page-hero-title {
+  margin: 0;
+  color: var(--tinta);
+  font-family: var(--fuente-editorial);
+  font-size: clamp(1.95rem, 3.6vw, 2.7rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+.page-hero-subtitle {
+  margin: 0;
+  max-width: 38rem;
+  color: var(--tinta-suave);
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+.page-hero-action {
+  flex: 0 0 auto;
+  margin-bottom: 0.1rem;
+  padding: 0.65rem 1rem;
+  box-shadow: none;
+}
+
+.page-hero-action:hover:not(:disabled) {
+  box-shadow: none;
+}
+
+.page-hero-action .button-icon {
+  display: inline;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
 .breadcrumb {
   display: flex;
   align-items: center;
@@ -159,7 +336,7 @@
 }
 
 .breadcrumb a {
-  color: #7c3aed;
+  color: var(--acento);
   font-weight: 600;
 }
 
@@ -176,17 +353,16 @@
   justify-content: center;
   gap: 0.4rem;
   border: 1px solid transparent;
-  border-radius: 0.65rem;
+  border-radius: 4px;
   padding: 0.62rem 1rem;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.2;
   cursor: pointer;
-  transition: transform 120ms ease, background 140ms ease, border-color 140ms ease,
-    opacity 140ms ease;
+  transition: background 140ms ease, border-color 140ms ease, opacity 140ms ease;
 }
 
 .button:hover:not(:disabled) {
-  transform: translateY(-1px);
+  transform: none;
 }
 
 .button:disabled {
@@ -195,33 +371,33 @@
 }
 
 .button-primary {
-  background: #6d28d9;
+  background: var(--acento);
   color: #ffffff;
 }
 
 .button-primary:hover:not(:disabled) {
-  background: #5b21b6;
+  background: var(--acento-oscuro);
 }
 
 .button-secondary {
-  border-color: #d1d5db;
-  background: #ffffff;
-  color: #374151;
+  border-color: var(--borde);
+  background: var(--papel-claro);
+  color: #4a443d;
 }
 
 .button-secondary:hover:not(:disabled) {
-  border-color: #9ca3af;
-  background: #f9fafb;
+  border-color: #b8aea0;
+  background: #f7f3ec;
 }
 
 .button-danger {
-  border-color: #fecaca;
-  background: #fff1f2;
-  color: #b91c1c;
+  border-color: #e3cbc9;
+  background: #fdf6f5;
+  color: #8f3a3a;
 }
 
 .button-danger:hover:not(:disabled) {
-  background: #ffe4e6;
+  background: #f8e9e7;
 }
 
 .button-small {
@@ -235,31 +411,31 @@
 .message {
   margin: 0 0 1rem;
   padding: 0.8rem 1rem;
-  border-radius: 0.75rem;
+  border-radius: 4px;
   font-size: 0.92rem;
-  font-weight: 550;
+  font-weight: 500;
 }
 
 .message-error {
-  border: 1px solid #fecaca;
-  background: #fff1f2;
-  color: #9f1239;
+  border: 1px solid #e3cbc9;
+  background: #fdf6f5;
+  color: #8f3a3a;
 }
 
 .message-success {
-  border: 1px solid #bbf7d0;
-  background: #f0fdf4;
-  color: #166534;
+  border: 1px solid #cbdccf;
+  background: #f5f9f5;
+  color: #3f654c;
 }
 
 /* ------------------------------------------------------------------ */
 /* Tarjetas y formularios                                             */
 /* ------------------------------------------------------------------ */
 .card {
-  border: 1px solid rgba(31, 41, 55, 0.08);
-  border-radius: 1rem;
-  background: #ffffff;
-  box-shadow: 0 16px 40px rgba(31, 41, 55, 0.06);
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: var(--papel-claro);
+  box-shadow: 0 1px 2px rgba(36, 33, 32, 0.04);
   padding: clamp(1.1rem, 2.5vw, 1.5rem);
 }
 
@@ -307,10 +483,10 @@
 .field textarea,
 .toolbar select {
   width: 100%;
-  border: 1px solid #d1d5db;
-  border-radius: 0.65rem;
+  border: 1px solid #d6cfc4;
+  border-radius: 4px;
   background: #ffffff;
-  color: #111827;
+  color: var(--tinta);
   padding: 0.62rem 0.75rem;
   outline: none;
   transition: border-color 140ms ease, box-shadow 140ms ease;
@@ -325,8 +501,8 @@
 .field select:focus,
 .field textarea:focus,
 .toolbar select:focus {
-  border-color: #8b5cf6;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.16);
+  border-color: #a97a88;
+  box-shadow: 0 0 0 3px rgba(169, 122, 136, 0.14);
 }
 
 .field input:disabled,
@@ -403,15 +579,164 @@ tbody tr:hover {
   white-space: nowrap;
 }
 
+.lote-id {
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
 .muted {
   color: #6b7280;
+}
+
+/* ------------------------------------------------------------------ */
+/* Imágenes de obras                                                  */
+/* ------------------------------------------------------------------ */
+.obra-imagen {
+  display: block;
+  object-fit: cover;
+  border-radius: 3px;
+  background: #e8e2d8;
+}
+
+.obra-imagen-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #6d655c;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-align: center;
+  user-select: none;
+}
+
+.obra-imagen-thumb {
+  flex: 0 0 auto;
+  width: 3.35rem;
+  height: 3.35rem;
+  border: 1px solid #d6cfc4;
+  font-size: 0.9rem;
+  box-shadow: none;
+}
+
+.obra-imagen-preview {
+  width: 100%;
+  max-height: 18rem;
+  aspect-ratio: 16 / 9;
+  border: 1px solid #d6cfc4;
+  font-size: 2rem;
+}
+
+.obra-imagen-detail {
+  width: 100%;
+  height: 18rem;
+  margin-bottom: 1.1rem;
+  border-radius: 3px;
+  font-size: 2.4rem;
+}
+
+.obra-imagen-cover {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  left: 0.5rem;
+  width: auto;
+  height: auto;
+  border: 1px solid rgba(36, 33, 32, 0.16);
+  border-radius: 3px;
+  font-size: 2.6rem;
+  box-shadow: none;
+}
+
+.obra-imagen-cover.obra-imagen-fallback {
+  background: transparent;
+  color: #6d655c;
+}
+
+.obra-cell {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.obra-cell-texto {
+  min-width: 0;
+}
+
+.imagen-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  padding: 0.6rem;
+  border: 1px solid #ded7cc;
+  border-radius: 4px;
+  background: #f9f6f0;
+}
+
+.imagen-preview .muted {
+  font-size: 0.78rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Métricas                                                           */
+/* ------------------------------------------------------------------ */
+.metricas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.metrica-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem 1.15rem;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: var(--papel-claro);
+  box-shadow: 0 1px 2px rgba(36, 33, 32, 0.04);
+}
+
+.metrica-label {
+  color: var(--tinta-suave);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.metrica-valor {
+  color: var(--tinta);
+  font-size: 1.6rem;
+  font-weight: 650;
+  line-height: 1.1;
+}
+
+.metrica-card-destacada {
+  background: #f8f4ee;
+  border-color: #d3c8ba;
+}
+
+.metrica-card-destacada .metrica-valor {
+  color: var(--acento);
 }
 
 .toolbar {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
   margin-bottom: 1rem;
+}
+
+.toolbar-filtro {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
 }
 
 .toolbar label {
@@ -425,43 +750,222 @@ tbody tr:hover {
   min-width: 11rem;
 }
 
+.vista-toggle {
+  display: inline-flex;
+  gap: 0.15rem;
+  padding: 0.2rem;
+  border: 1px solid var(--borde);
+  border-radius: 4px;
+  background: #f2eee7;
+}
+
+.vista-toggle button {
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--tinta-suave);
+  padding: 0.4rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.81rem;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease,
+    border-color 140ms ease;
+}
+
+.vista-toggle button:hover {
+  color: var(--tinta);
+}
+
+.vista-toggle button.active {
+  border-color: #ddd5c9;
+  background: var(--papel-claro);
+  color: var(--acento);
+  box-shadow: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Vista de tarjetas de subastas                                      */
+/* ------------------------------------------------------------------ */
+.subastas-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.subasta-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: var(--papel-claro);
+  box-shadow: 0 1px 2px rgba(36, 33, 32, 0.04);
+  transition: box-shadow 140ms ease, border-color 140ms ease;
+}
+
+.subasta-card:hover {
+  transform: none;
+  border-color: #c9c0b3;
+  box-shadow: 0 6px 18px rgba(36, 33, 32, 0.07);
+}
+
+.subasta-card-cover {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  min-height: 8rem;
+  padding: 0.8rem 0.9rem;
+  overflow: hidden;
+}
+
+.subasta-card-cover::after {
+  display: none;
+}
+
+.subasta-card-cover .badge {
+  position: relative;
+  z-index: 2;
+  background: var(--papel-claro);
+}
+
+.gradiente-0 {
+  background: #e7e1d7;
+}
+
+.gradiente-1 {
+  background: #e6dde0;
+}
+
+.gradiente-2 {
+  background: #dde2df;
+}
+
+.gradiente-3 {
+  background: #e8e3d5;
+}
+
+.subasta-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.05rem 1.1rem 1.15rem;
+}
+
+.subasta-card-title {
+  margin: 0 0 0.2rem;
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.subasta-card-lote {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--acento);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.subasta-card-artist {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: 0.86rem;
+}
+
+.subasta-card-price {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.subasta-card-label {
+  color: var(--tinta-suave);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.subasta-card-price strong {
+  color: var(--tinta);
+  font-size: 1.45rem;
+  font-weight: 650;
+  line-height: 1.1;
+}
+
+.subasta-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.9rem;
+  border-top: 1px solid #eee8df;
+}
+
+.countdown {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  margin-top: 0.3rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 3px;
+  background: #edf3ee;
+  color: #3f654c;
+  font-size: 0.73rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.countdown-expirado {
+  background: #f1eee9;
+  color: var(--tinta-suave);
+}
+
 /* ------------------------------------------------------------------ */
 /* Estados y detalle                                                  */
 /* ------------------------------------------------------------------ */
 .badge {
   display: inline-flex;
   align-items: center;
-  border-radius: 999px;
-  padding: 0.26rem 0.62rem;
-  font-size: 0.72rem;
-  font-weight: 750;
-  letter-spacing: 0.04em;
+  border-radius: 3px;
+  padding: 0.24rem 0.55rem;
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .badge-programada {
-  background: #ede9fe;
-  color: #5b21b6;
+  background: #ece7df;
+  color: #5f5548;
 }
 
 .badge-activa {
-  background: #dcfce7;
-  color: #166534;
+  background: #e6efe7;
+  color: #3f654c;
 }
 
 .badge-cerrada {
-  background: #fef3c7;
-  color: #92400e;
+  background: #f3ebdc;
+  color: #7a5b2e;
 }
 
 .badge-adjudicada {
-  background: #dbeafe;
-  color: #1e40af;
+  background: #e6e8ee;
+  color: #465167;
 }
 
 .badge-desconocido {
-  background: #f3f4f6;
-  color: #4b5563;
+  background: #efebe5;
+  color: #6b645c;
 }
 
 .detail-grid {
@@ -482,7 +986,7 @@ tbody tr:hover {
   justify-content: space-between;
   gap: 1rem;
   padding-bottom: 0.8rem;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid #ece6dc;
 }
 
 .detail-list > div:last-child {
@@ -491,9 +995,9 @@ tbody tr:hover {
 }
 
 .detail-list dt {
-  color: #6b7280;
+  color: var(--tinta-suave);
   font-size: 0.82rem;
-  font-weight: 650;
+  font-weight: 550;
 }
 
 .detail-list dd {
@@ -502,14 +1006,335 @@ tbody tr:hover {
   text-align: right;
 }
 
+/* ------------------------------------------------------------------ */
+/* Ficha de subasta: obra enmarcada y puja                            */
+/* ------------------------------------------------------------------ */
+.detail-grid-galeria {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: start;
+}
+
+.obra-destacada {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.obra-marco {
+  padding: clamp(0.6rem, 1.5vw, 1rem);
+  border: 1px solid #d6cfc4;
+  border-radius: 4px;
+  background: var(--papel-claro);
+  box-shadow: 0 2px 6px rgba(36, 33, 32, 0.05);
+}
+
+.obra-marco .obra-imagen-detail {
+  height: clamp(18rem, 40vw, 28rem);
+  margin-bottom: 0;
+  border: 1px solid #ddd6ca;
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+.obra-destacada-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.obra-kicker {
+  color: var(--acento);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.obra-destacada-titulo {
+  margin: 0;
+  color: var(--tinta);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.obra-destacada-artista {
+  margin: 0;
+  color: #4a443d;
+  font-size: 0.98rem;
+  font-weight: 500;
+}
+
+.obra-destacada-descripcion {
+  margin: 0.35rem 0 0;
+  color: var(--tinta-suave);
+  font-size: 0.94rem;
+  line-height: 1.7;
+}
+
+.detalle-tecnico {
+  margin-top: 0.55rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid #ece6dc;
+}
+
+.puja-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.puja-card .card-header {
+  margin-bottom: 0;
+}
+
+.puja-actual {
+  padding: 1.05rem 1.15rem;
+  border: 1px solid #d6cfc4;
+  border-radius: 4px;
+  background: #f8f4ee;
+}
+
+.puja-label {
+  display: block;
+  color: var(--acento);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.puja-valor {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--acento);
+  font-family: var(--fuente-tecnica);
+  font-size: clamp(1.8rem, 4vw, 2.35rem);
+  font-weight: 650;
+  line-height: 1.05;
+}
+
+.puja-nota {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--tinta-suave);
+  font-size: 0.82rem;
+}
+
 .note {
   margin-top: 1.25rem;
-  padding: 0.9rem 1rem;
-  border-left: 3px solid #c084fc;
-  border-radius: 0.25rem 0.75rem 0.75rem 0.25rem;
-  background: rgba(192, 132, 252, 0.1);
-  color: #4b5563;
+  padding: 0.85rem 0 0;
+  border-top: 1px solid var(--borde);
+  border-left: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--tinta-suave);
+  font-size: 0.86rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ficha de lote compacta (una sola pantalla en escritorio)           */
+/* ------------------------------------------------------------------ */
+.subasta-detalle {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 0;
+  padding-top: 0.1rem;
+}
+
+.subasta-detalle .breadcrumb {
+  margin-bottom: 0;
+}
+
+.subasta-detalle .page-hero {
+  align-items: center;
+  margin-bottom: 0;
+  padding-bottom: 0.7rem;
+}
+
+.subasta-detalle .page-hero-copy {
+  gap: 0.25rem;
+}
+
+.subasta-detalle .page-hero-title {
+  font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+}
+
+.subasta-detalle .page-hero-subtitle {
   font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.subasta-detalle .ciclo-vida-card {
+  padding: 0.75rem 1rem;
+}
+
+.subasta-detalle .ciclo-vida-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.subasta-detalle .ciclo-vida-cabecera .card-header {
+  align-items: center;
+  margin-bottom: 0;
+}
+
+.subasta-detalle .ciclo-vida-cabecera h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.subasta-detalle .ciclo-vida-acciones {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.subasta-detalle .ciclo-vida-bloqueo {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.subasta-detalle .ciclo-vida-card .message {
+  margin: 0.65rem 0 0;
+}
+
+.subasta-detalle .ciclo-vida-resultado {
+  margin: 0.65rem 0 0;
+  color: var(--tinta-suave);
+  font-size: 0.9rem;
+}
+
+.subasta-detalle .detail-grid-galeria {
+  gap: 0.9rem;
+}
+
+.subasta-detalle .obra-destacada {
+  gap: 0.65rem;
+  padding: 0.9rem;
+}
+
+.subasta-detalle .obra-marco {
+  padding: 0.45rem;
+}
+
+.subasta-detalle .obra-marco .obra-imagen-detail {
+  height: clamp(12rem, 33vh, 24rem);
+  object-fit: contain;
+  object-position: center;
+  background: #f7f3ec;
+}
+
+.subasta-detalle .obra-destacada-info {
+  gap: 0.3rem;
+}
+
+.subasta-detalle .obra-destacada-titulo {
+  font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+}
+
+.subasta-detalle .obra-destacada-artista {
+  font-size: 0.92rem;
+}
+
+.subasta-detalle .obra-destacada-descripcion {
+  display: -webkit-box;
+  margin-top: 0.1rem;
+  overflow: hidden;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.subasta-detalle .detalle-tecnico {
+  margin-top: 0.25rem;
+  padding-top: 0.55rem;
+}
+
+.subasta-detalle .puja-card {
+  gap: 0.7rem;
+  padding: 0.9rem;
+}
+
+.subasta-detalle .puja-actual {
+  padding: 0.65rem 0.85rem;
+}
+
+.subasta-detalle .puja-valor {
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+}
+
+.subasta-detalle .puja-nota {
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+}
+
+.subasta-detalle .detail-list {
+  gap: 0.35rem;
+}
+
+.subasta-detalle .detail-list > div {
+  padding-bottom: 0.35rem;
+}
+
+.subasta-detalle .detail-list dt {
+  font-size: 0.78rem;
+}
+
+.subasta-detalle .detail-list dd {
+  font-size: 0.86rem;
+}
+
+.subasta-detalle .puja-card .form-puja-card {
+  margin: 0;
+  padding: 0.65rem 0 0;
+  border: 0;
+  border-top: 1px solid #ece6dc;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.subasta-detalle .puja-card .form-puja-card .card-header {
+  margin-bottom: 0.45rem;
+}
+
+.subasta-detalle .puja-card .form-puja-card .card-header h2 {
+  font-size: 1rem;
+}
+
+.subasta-detalle .puja-card .form-puja {
+  gap: 0.45rem;
+}
+
+.subasta-detalle .puja-card .form-puja-ayuda {
+  font-size: 0.82rem;
+}
+
+.subasta-detalle .puja-card .form-puja-fila input {
+  min-width: 0;
+  border: 1px solid #d6cfc4;
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--tinta);
+  outline: none;
+}
+
+.subasta-detalle .puja-card .form-puja-fila input:focus {
+  border-color: #a97a88;
+  box-shadow: 0 0 0 3px rgba(169, 122, 136, 0.14);
+}
+
+.subasta-detalle .historial-card {
+  margin-top: 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -518,24 +1343,41 @@ tbody tr:hover {
 .loading {
   margin: 0;
   padding: 1rem 0;
-  color: #6b7280;
+  color: var(--tinta-suave);
 }
 
 .empty-state {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  padding: 1.5rem 0;
-  color: #6b7280;
+  gap: 0.35rem;
+  padding: 1.5rem 0 0.5rem;
+  border: 0;
+  border-top: 1px solid var(--borde);
+  border-radius: 0;
+  background: transparent;
+  color: var(--tinta-suave);
+}
+
+.empty-state::before {
+  display: none;
 }
 
 .empty-state strong {
-  color: #374151;
+  color: var(--tinta);
+  font-family: var(--fuente-editorial);
+  font-size: 1.05rem;
+  font-weight: 500;
 }
 
 /* ------------------------------------------------------------------ */
 /* Responsive                                                         */
 /* ------------------------------------------------------------------ */
+@media (max-width: 1024px) {
+  .subastas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
   .navbar {
     align-items: flex-start;
@@ -548,8 +1390,17 @@ tbody tr:hover {
     justify-content: space-between;
   }
 
+  .navbar-links {
+    width: 100%;
+  }
+
+  .nav-link {
+    flex: 1;
+    text-align: center;
+  }
+
   .usuario-activo {
-    flex: 1 1 12rem;
+    flex: 1 1 100%;
     justify-content: flex-end;
   }
 
@@ -562,8 +1413,25 @@ tbody tr:hover {
     flex-direction: column;
   }
 
+  .page-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.1rem;
+    padding: 1.3rem;
+  }
+
+  .page-hero-title {
+    font-size: clamp(1.85rem, 9vw, 2.5rem);
+  }
+
+  .page-hero-action {
+    margin-bottom: 0;
+  }
+
   .form-grid,
-  .detail-grid {
+  .detail-grid,
+  .metricas-grid,
+  .subastas-grid {
     grid-template-columns: 1fr;
   }
 
@@ -575,5 +1443,27 @@ tbody tr:hover {
   .detail-list dd {
     max-width: 100%;
     text-align: left;
+  }
+
+  .subasta-detalle {
+    margin-top: 0;
+  }
+
+  .subasta-detalle .ciclo-vida-cabecera {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .subasta-detalle .ciclo-vida-acciones {
+    justify-content: flex-start;
+  }
+
+  .subasta-detalle .ciclo-vida-bloqueo {
+    max-width: none;
+    text-align: left;
+  }
+
+  .subasta-detalle .obra-marco .obra-imagen-detail {
+    height: clamp(12rem, 45vh, 20rem);
   }
 }

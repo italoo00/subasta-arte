@@ -15,8 +15,6 @@ public class SubastaNormalFactory implements SubastaFactory {
 
     @Override
     public Subasta crear(SubastaRequest solicitud, Obra obra) {
-        Subasta subasta = SubastaFactory.preparar(solicitud, obra, tipo());
-        subasta.setPrecioReserva(null);
-        return subasta;
+        return SubastaFactory.preparar(solicitud, obra, tipo());
     }
 }

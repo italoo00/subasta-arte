@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import ObraImagen from './ObraImagen'
 
 const formularioVacio = {
   titulo: '',
@@ -50,19 +51,20 @@ export default function FormObra({
     <form className="card form-card" onSubmit={enviar}>
       <div className="card-header">
         <div>
-          <h2>{inicial ? 'Editar obra' : 'Nueva obra'}</h2>
+          <h2>{inicial ? 'Editar pieza del catálogo' : 'Registrar nueva obra'}</h2>
           <p className="muted">
-            El propietario debe ser un usuario ya registrado en el sistema.
+            La pieza quedará vinculada a un coleccionista ya registrado.
           </p>
         </div>
       </div>
 
       <div className="form-grid">
         <div className="field">
-          <label htmlFor="titulo">Título</label>
+          <label htmlFor="titulo">Título de la obra</label>
           <input
             id="titulo"
             name="titulo"
+            placeholder="Ej. Atardecer en Barranco"
             value={formulario.titulo}
             onChange={cambiar}
             maxLength={255}
@@ -71,10 +73,11 @@ export default function FormObra({
         </div>
 
         <div className="field">
-          <label htmlFor="artista">Artista</label>
+          <label htmlFor="artista">Autor / Artista</label>
           <input
             id="artista"
             name="artista"
+            placeholder="Ej. Fernando de Szyszlo"
             value={formulario.artista}
             onChange={cambiar}
             maxLength={255}
@@ -83,7 +86,7 @@ export default function FormObra({
         </div>
 
         <div className="field">
-          <label htmlFor="precioBase">Precio base (S/)</label>
+          <label htmlFor="precioBase">Precio de salida (S/)</label>
           <input
             id="precioBase"
             name="precioBase"
@@ -97,7 +100,7 @@ export default function FormObra({
         </div>
 
         <div className="field">
-          <label htmlFor="propietarioId">ID del propietario</label>
+          <label htmlFor="propietarioId">Coleccionista / Propietario (ID)</label>
           <input
             id="propietarioId"
             name="propietarioId"
@@ -108,10 +111,13 @@ export default function FormObra({
             onChange={cambiar}
             required
           />
+          <small className="muted">
+            Debe coincidir con un usuario registrado en la casa de subastas.
+          </small>
         </div>
 
         <div className="field full">
-          <label htmlFor="imagenUrl">URL de la imagen</label>
+          <label htmlFor="imagenUrl">Imagen de la obra (URL)</label>
           <input
             id="imagenUrl"
             name="imagenUrl"
@@ -120,15 +126,26 @@ export default function FormObra({
             value={formulario.imagenUrl}
             onChange={cambiar}
           />
+          {formulario.imagenUrl.trim() && (
+            <div className="imagen-preview">
+              <ObraImagen
+                url={formulario.imagenUrl}
+                titulo={formulario.titulo}
+                variante="preview"
+              />
+              <span className="muted">Vista previa de la pieza</span>
+            </div>
+          )}
         </div>
 
         <div className="field full">
-          <label htmlFor="descripcion">Descripción</label>
+          <label htmlFor="descripcion">Reseña o técnica de la obra</label>
           <textarea
             id="descripcion"
             name="descripcion"
             rows="4"
             maxLength={1000}
+            placeholder="Óleo sobre lienzo, 80x60 cm. Escena costumbrista con luz de atardecer..."
             value={formulario.descripcion}
             onChange={cambiar}
           />
@@ -145,7 +162,7 @@ export default function FormObra({
           Cancelar
         </button>
         <button type="submit" className="button button-primary" disabled={guardando}>
-          {guardando ? 'Guardando…' : 'Guardar obra'}
+          {guardando ? 'Guardando…' : 'Guardar pieza'}
         </button>
       </div>
     </form>

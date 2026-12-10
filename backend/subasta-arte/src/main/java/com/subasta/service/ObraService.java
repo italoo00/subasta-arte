@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ObraService {
@@ -21,30 +22,49 @@ public class ObraService {
     private final ObraRepository obraRepository;
     private final SubastaRepository subastaRepository;
     private final UsuarioRepository usuarioRepository;
+    private final UsuarioNombreResolver usuarioNombreResolver;
+    private final PermisoUsuarioService permisoUsuarioService;
 
     public ObraService(ObraRepository obraRepository,
                        SubastaRepository subastaRepository,
-                       UsuarioRepository usuarioRepository) {
+                       UsuarioRepository usuarioRepository,
+                       UsuarioNombreResolver usuarioNombreResolver,
+                       PermisoUsuarioService permisoUsuarioService) {
         this.obraRepository = obraRepository;
         this.subastaRepository = subastaRepository;
         this.usuarioRepository = usuarioRepository;
+        this.usuarioNombreResolver = usuarioNombreResolver;
+        this.permisoUsuarioService = permisoUsuarioService;
     }
 
     @Transactional(readOnly = true)
     public List<ObraResponse> listar() {
-        return obraRepository.findAll(Sort.by(Sort.Direction.ASC, "id"))
-                .stream()
-                .map(ObraResponse::desde)
+        List<Obra> obras = obraRepository.findAll(Sort.by(Sort.Direction.ASC, "id"));
+        Map<Long, String> nombres = usuarioNombreResolver.resolver(
+                obras.stream().map(Obra::getPropietarioId).toList()
+        );
+
+        return obras.stream()
+                .map(obra -> ObraResponse.desde(obra, nombres.get(obra.getPropietarioId())))
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public ObraResponse obtener(Long id) {
-        return ObraResponse.desde(buscar(id));
+        return aResponse(buscar(id));
     }
 
     @Transactional
     public ObraResponse crear(ObraRequest solicitud) {
+        return crear(solicitud, null);
+    }
+
+    @Transactional
+    public ObraResponse crear(ObraRequest solicitud, Long solicitanteId) {
+        permisoUsuarioService.validarVerificado(
+                solicitanteId,
+                "Solo los usuarios verificados pueden registrar nuevas obras"
+        );
         validarPropietario(solicitud.propietarioId());
 
         Obra obra = new Obra(
@@ -56,11 +76,20 @@ public class ObraService {
                 solicitud.propietarioId()
         );
 
-        return ObraResponse.desde(obraRepository.save(obra));
+        return aResponse(obraRepository.save(obra));
     }
 
     @Transactional
     public ObraResponse actualizar(Long id, ObraRequest solicitud) {
+        return actualizar(id, solicitud, null);
+    }
+
+    @Transactional
+    public ObraResponse actualizar(Long id, ObraRequest solicitud, Long solicitanteId) {
+        permisoUsuarioService.validarVerificado(
+                solicitanteId,
+                "Solo los usuarios verificados pueden actualizar obras"
+        );
         Obra obra = buscar(id);
         validarPropietario(solicitud.propietarioId());
 
@@ -71,11 +100,20 @@ public class ObraService {
         obra.setPrecioBase(solicitud.precioBase());
         obra.setPropietarioId(solicitud.propietarioId());
 
-        return ObraResponse.desde(obraRepository.save(obra));
+        return aResponse(obraRepository.save(obra));
     }
 
     @Transactional
     public void eliminar(Long id) {
+        eliminar(id, null);
+    }
+
+    @Transactional
+    public void eliminar(Long id, Long solicitanteId) {
+        permisoUsuarioService.validarVerificado(
+                solicitanteId,
+                "Solo los usuarios verificados pueden eliminar obras"
+        );
         Obra obra = buscar(id);
 
         if (subastaRepository.existsByObraId(id)) {
@@ -94,6 +132,13 @@ public class ObraService {
                     ex
             );
         }
+    }
+
+    private ObraResponse aResponse(Obra obra) {
+        return ObraResponse.desde(
+                obra,
+                usuarioNombreResolver.resolver(obra.getPropietarioId())
+        );
     }
 
     private Obra buscar(Long id) {

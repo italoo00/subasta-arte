@@ -4,6 +4,8 @@ import { subastasApi } from '../api/subastas'
 import EstadoBadge from '../components/EstadoBadge'
 import FormularioPuja from '../components/FormularioPuja'
 import HistorialPujas from '../components/HistorialPujas'
+import ObraImagen from '../components/ObraImagen'
+import { usePermisoUsuarioActivo } from '../hooks/usePermisoUsuarioActivo'
 import { usePolling } from '../hooks/usePolling'
 
 const formatoMoneda = new Intl.NumberFormat('es-PE', {
@@ -16,6 +18,18 @@ const formatoFecha = new Intl.DateTimeFormat('es-PE', {
   timeStyle: 'short',
 })
 
+const etiquetasModalidad = {
+  NORMAL: 'Subasta abierta',
+  RESERVA: 'Con precio de reserva',
+}
+
+const notasEstado = {
+  ACTIVA: 'Sesión en curso. La puja avanza según el esquema de incremento.',
+  PROGRAMADA: 'El lote aún no abre. Revisa la fecha de apertura.',
+  CERRADA: 'La sesión cerró; el lote espera adjudicación.',
+  ADJUDICADA: 'Lote adjudicado al mejor postor.',
+}
+
 export default function SubastaDetallePage() {
   const { id } = useParams()
   const [subasta, setSubasta] = useState(null)
@@ -25,6 +39,26 @@ export default function SubastaDetallePage() {
   const [errorEstado, setErrorEstado] = useState('')
   const [procesandoEstado, setProcesandoEstado] = useState(false)
   const [versionPujas, setVersionPujas] = useState(0)
+
+  const {
+    usuarioActivoId,
+    usuarioActivo,
+    cargando: cargandoPermiso,
+    puedeGestionar,
+  } = usePermisoUsuarioActivo()
+
+  function motivoBloqueo() {
+    if (cargandoPermiso) {
+      return 'Verificando los permisos de tu cuenta…'
+    }
+    if (!usuarioActivoId) {
+      return 'Elige un usuario verificado en el menú superior para gestionar la subasta.'
+    }
+    if (!usuarioActivo) {
+      return 'El usuario activo ya no está disponible. Elige otro en el menú superior.'
+    }
+    return `"${usuarioActivo.username}" no está verificado. Solo los usuarios verificados pueden gestionar el ciclo de vida de la subasta.`
+  }
 
   useEffect(() => {
     let activo = true
@@ -67,10 +101,16 @@ export default function SubastaDetallePage() {
   async function cambiarEstado(accion, textoExito) {
     setErrorEstado('')
     setMensajeEstado('')
+
+    if (!puedeGestionar) {
+      setErrorEstado(motivoBloqueo())
+      return
+    }
+
     setProcesandoEstado(true)
 
     try {
-      const actualizada = await accion(id)
+      const actualizada = await accion(id, usuarioActivoId)
       setSubasta(actualizada)
       setMensajeEstado(textoExito)
     } catch (excepcion) {
@@ -81,7 +121,7 @@ export default function SubastaDetallePage() {
   }
 
   if (cargando) {
-    return <p className="loading">Cargando subasta…</p>
+    return <p className="loading">Abriendo la ficha del lote…</p>
   }
 
   if (error) {
@@ -89,7 +129,7 @@ export default function SubastaDetallePage() {
       <section>
         <p className="message message-error">{error}</p>
         <Link to="/subastas" className="button button-secondary">
-          Volver a subastas
+          Volver a la sala de subastas
         </Link>
       </section>
     )
@@ -99,101 +139,170 @@ export default function SubastaDetallePage() {
     return null
   }
 
+  const modalidad =
+    etiquetasModalidad[subasta.tipoSubasta] ?? subasta.tipoSubasta
+
   return (
-    <section>
-      <div className="page-header">
-        <div>
-          <div className="breadcrumb">
-            <Link to="/subastas">Subastas</Link>
-            <span>/</span>
-            <span>#{subasta.id}</span>
-          </div>
-          <h1 className="page-title">{subasta.obra.titulo}</h1>
-          <p className="page-subtitle">
-            {subasta.obra.artista} · Subasta #{subasta.id}
-          </p>
-        </div>
-        <EstadoBadge estado={subasta.estado} />
+    <section className="subasta-detalle">
+      <div className="breadcrumb">
+        <Link to="/subastas">Sala de Subastas</Link>
+        <span>/</span>
+        <span>Lote #{subasta.id}</span>
       </div>
 
-      {/* Control del Ciclo de Vida (Patrón State) */}
-      <article className="card" style={{ marginBottom: '1.5rem' }}>
-        <div className="card-header">
-          <h2>Control del ciclo de vida ({subasta.estado})</h2>
+      <header className="page-hero">
+        <div className="page-hero-copy">
+          <span className="page-hero-badge">
+            Lote #{subasta.id} · {modalidad}
+          </span>
+          <h1 className="page-hero-title">{subasta.obra.titulo}</h1>
+          <p className="page-hero-subtitle">{subasta.obra.artista}</p>
+        </div>
+        <EstadoBadge estado={subasta.estado} />
+      </header>
+
+      <article className="card ciclo-vida-card">
+        <div className="ciclo-vida-cabecera">
+          <div className="card-header">
+            <h2>Control del ciclo de vida ({subasta.estado})</h2>
+          </div>
+
+          {puedeGestionar ? (
+            <div className="ciclo-vida-acciones">
+              {subasta.estado === 'PROGRAMADA' && (
+                <button
+                  type="button"
+                  className="button button-primary"
+                  disabled={procesandoEstado}
+                  onClick={() =>
+                    cambiarEstado(
+                      subastasApi.activar,
+                      'La subasta ahora está ACTIVA.',
+                    )
+                  }
+                >
+                  {procesandoEstado ? 'Procesando…' : 'Activar subasta'}
+                </button>
+              )}
+
+              {subasta.estado === 'ACTIVA' && (
+                <button
+                  type="button"
+                  className="button button-secondary"
+                  disabled={procesandoEstado}
+                  onClick={() =>
+                    cambiarEstado(
+                      subastasApi.cerrar,
+                      'La subasta ha sido CERRADA.',
+                    )
+                  }
+                >
+                  {procesandoEstado ? 'Procesando…' : 'Cerrar subasta'}
+                </button>
+              )}
+
+              {subasta.estado === 'CERRADA' && (
+                <button
+                  type="button"
+                  className="button button-primary"
+                  disabled={procesandoEstado}
+                  onClick={() =>
+                    cambiarEstado(
+                      subastasApi.adjudicar,
+                      'La subasta ha sido ADJUDICADA al postor ganador.',
+                    )
+                  }
+                >
+                  {procesandoEstado ? 'Procesando…' : 'Adjudicar subasta'}
+                </button>
+              )}
+            </div>
+          ) : (
+            subasta.estado !== 'ADJUDICADA' && (
+              <p className="ciclo-vida-bloqueo muted">{motivoBloqueo()}</p>
+            )
+          )}
         </div>
 
         {errorEstado && <p className="message message-error">{errorEstado}</p>}
-        {mensajeEstado && <p className="message message-success">{mensajeEstado}</p>}
+        {mensajeEstado && (
+          <p className="message message-success">{mensajeEstado}</p>
+        )}
 
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-          {subasta.estado === 'PROGRAMADA' && (
-            <button
-              type="button"
-              className="button button-primary"
-              disabled={procesandoEstado}
-              onClick={() =>
-                cambiarEstado(subastasApi.activar, 'La subasta ahora está ACTIVA.')
-              }
-            >
-              {procesandoEstado ? 'Procesando…' : 'Activar subasta'}
-            </button>
-          )}
-
-          {subasta.estado === 'ACTIVA' && (
-            <button
-              type="button"
-              className="button button-secondary"
-              disabled={procesandoEstado}
-              onClick={() =>
-                cambiarEstado(subastasApi.cerrar, 'La subasta ha sido CERRADA.')
-              }
-            >
-              {procesandoEstado ? 'Procesando…' : 'Cerrar subasta'}
-            </button>
-          )}
-
-          {subasta.estado === 'CERRADA' && (
-            <button
-              type="button"
-              className="button button-primary"
-              disabled={procesandoEstado}
-              onClick={() =>
-                cambiarEstado(
-                  subastasApi.adjudicar,
-                  'La subasta ha sido ADJUDICADA al postor ganador.',
-                )
-              }
-            >
-              {procesandoEstado ? 'Procesando…' : 'Adjudicar subasta'}
-            </button>
-          )}
-
-          {subasta.estado === 'ADJUDICADA' && (
-            <p>
-              Subasta finalizada y adjudicada al{' '}
-              <strong>Usuario #{subasta.ganadorId}</strong> por{' '}
-              <strong>
-                {formatoMoneda.format(subasta.montoFinal ?? subasta.precioActual)}
-              </strong>
-              .
-            </p>
-          )}
-        </div>
+        {subasta.estado === 'ADJUDICADA' && (
+          <p className="ciclo-vida-resultado">
+            Subasta finalizada y adjudicada al{' '}
+            <strong>
+              {subasta.ganadorUsername ??
+                (subasta.ganadorId == null
+                  ? 'postor ganador'
+                  : `Usuario #${subasta.ganadorId}`)}
+            </strong>{' '}
+            por{' '}
+            <strong>
+              {formatoMoneda.format(subasta.montoFinal ?? subasta.precioActual)}
+            </strong>
+            .
+          </p>
+        )}
       </article>
 
-      <div className="detail-grid">
-        <article className="card">
-          <div className="card-header">
-            <h2>Datos de la subasta</h2>
+      <div className="detail-grid detail-grid-galeria">
+        <article className="card obra-destacada">
+          <div className="obra-marco">
+            <ObraImagen
+              url={subasta.obra.imagenUrl}
+              titulo={subasta.obra.titulo}
+              variante="detail"
+            />
           </div>
+          <div className="obra-destacada-info">
+            <span className="obra-kicker">Pieza del lote</span>
+            <h2 className="obra-destacada-titulo">{subasta.obra.titulo}</h2>
+            <p className="obra-destacada-artista">{subasta.obra.artista}</p>
+            <p className="obra-destacada-descripcion">
+              {subasta.obra.descripcion ||
+                'La reseña de esta pieza aún no está disponible.'}
+            </p>
+            <dl className="detail-list detalle-tecnico">
+              <div>
+                <dt>Precio de salida</dt>
+                <dd className="money">
+                  {formatoMoneda.format(subasta.obra.precioBase)}
+                </dd>
+              </div>
+              <div>
+                <dt>Propietario</dt>
+                <dd>
+                  {subasta.obra.propietarioUsername ??
+                    `Usuario #${subasta.obra.propietarioId}`}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </article>
+
+        <aside className="card puja-card">
+          <div className="card-header">
+            <h2>Ficha de puja</h2>
+            <EstadoBadge estado={subasta.estado} />
+          </div>
+
+          <div className="puja-actual">
+            <span className="puja-label">Puja actual</span>
+            <strong className="puja-valor money">
+              {formatoMoneda.format(subasta.precioActual)}
+            </strong>
+            <span className="puja-nota">
+              {notasEstado[subasta.estado] ??
+                'Consulta los datos del lote y su calendario.'}
+            </span>
+          </div>
+
           <dl className="detail-list">
             <div>
-              <dt>Tipo</dt>
-              <dd>{subasta.tipoSubasta}</dd>
-            </div>
-            <div>
-              <dt>Precio actual</dt>
-              <dd className="money">{formatoMoneda.format(subasta.precioActual)}</dd>
+              <dt>Modalidad</dt>
+              <dd>{modalidad}</dd>
             </div>
             <div>
               <dt>Precio de reserva</dt>
@@ -204,75 +313,56 @@ export default function SubastaDetallePage() {
               </dd>
             </div>
             <div>
-              <dt>Incremento</dt>
+              <dt>Incremento por puja</dt>
               <dd>
                 {subasta.tipoIncremento} · {subasta.valorIncremento}
                 {subasta.tipoIncremento === 'PORCENTUAL' ? ' %' : ' S/'}
               </dd>
             </div>
             <div>
-              <dt>Inicio</dt>
+              <dt>Apertura</dt>
               <dd>{formatoFecha.format(new Date(subasta.fechaInicio))}</dd>
             </div>
             <div>
-              <dt>Fin</dt>
+              <dt>Cierre</dt>
               <dd>{formatoFecha.format(new Date(subasta.fechaFin))}</dd>
             </div>
             <div>
-              <dt>Postor actual</dt>
+              <dt>Mejor postor</dt>
               <dd>
-                {subasta.postorActualId == null
-                  ? 'Sin postor'
-                  : `Usuario #${subasta.postorActualId}`}
+                {subasta.postorActualUsername ??
+                  (subasta.postorActualId == null
+                    ? 'Aún sin pujas'
+                    : `Usuario #${subasta.postorActualId}`)}
               </dd>
             </div>
             {subasta.estado === 'ADJUDICADA' && (
               <>
                 <div>
                   <dt>Ganador</dt>
-                  <dd>Usuario #{subasta.ganadorId}</dd>
+                  <dd>
+                    {subasta.ganadorUsername ??
+                      (subasta.ganadorId == null
+                        ? 'Sin registrar'
+                        : `Usuario #${subasta.ganadorId}`)}
+                  </dd>
                 </div>
                 <div>
                   <dt>Monto final</dt>
                   <dd className="money">
-                    {formatoMoneda.format(subasta.montoFinal)}
+                    {subasta.montoFinal == null
+                      ? 'Sin registrar'
+                      : formatoMoneda.format(subasta.montoFinal)}
                   </dd>
                 </div>
               </>
             )}
           </dl>
-        </article>
 
-        <article className="card">
-          <div className="card-header">
-            <h2>Obra</h2>
-          </div>
-          <dl className="detail-list">
-            <div>
-              <dt>Título</dt>
-              <dd>{subasta.obra.titulo}</dd>
-            </div>
-            <div>
-              <dt>Artista</dt>
-              <dd>{subasta.obra.artista}</dd>
-            </div>
-            <div>
-              <dt>Precio base</dt>
-              <dd className="money">{formatoMoneda.format(subasta.obra.precioBase)}</dd>
-            </div>
-            <div>
-              <dt>Propietario</dt>
-              <dd>Usuario #{subasta.obra.propietarioId}</dd>
-            </div>
-            <div>
-              <dt>Descripción</dt>
-              <dd>{subasta.obra.descripcion || 'Sin descripción'}</dd>
-            </div>
-          </dl>
-        </article>
+          <FormularioPuja subasta={subasta} alPujar={alPujar} />
+        </aside>
       </div>
 
-      <FormularioPuja subasta={subasta} alPujar={alPujar} />
       <HistorialPujas
         key={subasta.id}
         subastaId={subasta.id}
@@ -280,7 +370,8 @@ export default function SubastaDetallePage() {
       />
 
       <p className="note">
-        El precio y el historial se actualizan solos cada 4 segundos.
+        El precio y el historial se actualizan solos cada 4 segundos. La
+        activación y el cierre también se sincronizan con las fechas del lote.
       </p>
     </section>
   )

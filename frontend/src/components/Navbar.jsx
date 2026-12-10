@@ -75,11 +75,70 @@ export default function Navbar() {
 
   const sinUsuarios = !cargandoUsuarios && usuarios.length === 0
 
+  const usuarioActivo = usuarios.find(
+    (usuario) => Number(usuario.id) === Number(usuarioActivoId),
+  )
+  const estadoUsuario = cargandoUsuarios
+    ? 'cargando'
+    : usuarioActivo
+      ? usuarioActivo.verificado
+        ? 'verificado'
+        : 'sin-verificar'
+      : 'sin-usuario'
+
   return (
     <header className="navbar">
-      <NavLink to="/obras" className="brand">
-        <span className="brand-mark">SA</span>
-        <span>Subasta de Arte</span>
+      <NavLink
+        to="/subastas"
+        className="brand"
+        aria-label="Subasta de Arte — ir a Subastas"
+      >
+        <span className="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" role="presentation" focusable="false">
+            <defs>
+              <linearGradient
+                id="brand-gradient"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="100%"
+              >
+                <stop offset="0%" stopColor="#d8c2c7" />
+                <stop offset="52%" stopColor="#a97a88" />
+                <stop offset="100%" stopColor="#7a4658" />
+              </linearGradient>
+            </defs>
+            <rect
+              x="4.5"
+              y="4.5"
+              width="31"
+              height="31"
+              rx="8"
+              fill="none"
+              stroke="url(#brand-gradient)"
+              strokeWidth="1.4"
+            />
+            <path
+              d="M12.5 27.5 20 12.5l7.5 15"
+              fill="none"
+              stroke="url(#brand-gradient)"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M16.2 23.2h7.6"
+              fill="none"
+              stroke="url(#brand-gradient)"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+          </svg>
+        </span>
+        <span className="brand-copy">
+          <span className="brand-name">Subasta de Arte</span>
+          <span className="brand-tagline">Casa de subastas</span>
+        </span>
       </NavLink>
 
       <div className="navbar-actions">
@@ -105,6 +164,17 @@ export default function Navbar() {
         </nav>
 
         <div className="usuario-activo">
+          <span
+            className={`usuario-activo-dot usuario-activo-dot-${estadoUsuario}`}
+            title={
+              estadoUsuario === 'verificado'
+                ? 'Usuario verificado'
+                : estadoUsuario === 'sin-verificar'
+                  ? 'Usuario no verificado'
+                  : 'Sin usuario activo'
+            }
+            aria-hidden="true"
+          />
           <label htmlFor="usuarioActivo">Usuario activo:</label>
           <select
             id="usuarioActivo"

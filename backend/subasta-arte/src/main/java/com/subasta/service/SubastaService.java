@@ -26,33 +26,53 @@ public class SubastaService {
     private final SubastaRepository subastaRepository;
     private final ObraRepository obraRepository;
     private final SelectorSubastaFactory selectorFactory;
+    private final SubastaCicloVidaService cicloVidaService;
+    private final SubastaResponseMapper subastaResponseMapper;
+    private final PermisoUsuarioService permisoUsuarioService;
 
     public SubastaService(SubastaRepository subastaRepository,
                           ObraRepository obraRepository,
-                          SelectorSubastaFactory selectorFactory) {
+                          SelectorSubastaFactory selectorFactory,
+                          SubastaCicloVidaService cicloVidaService,
+                          SubastaResponseMapper subastaResponseMapper,
+                          PermisoUsuarioService permisoUsuarioService) {
         this.subastaRepository = subastaRepository;
         this.obraRepository = obraRepository;
         this.selectorFactory = selectorFactory;
+        this.cicloVidaService = cicloVidaService;
+        this.subastaResponseMapper = subastaResponseMapper;
+        this.permisoUsuarioService = permisoUsuarioService;
     }
 
     @Transactional(readOnly = true)
     public List<SubastaResponse> listar(EstadoSubasta estado) {
+        cicloVidaService.sincronizarEstados();
+
         List<Subasta> subastas = estado == null
                 ? subastaRepository.findAll(Sort.by(Sort.Direction.ASC, "id"))
                 : subastaRepository.findByEstado(estado);
 
-        return subastas.stream()
-                .map(SubastaResponse::desde)
-                .toList();
+        return subastaResponseMapper.aResponse(subastas);
     }
 
     @Transactional(readOnly = true)
     public SubastaResponse obtener(Long id) {
-        return SubastaResponse.desde(buscar(id));
+        cicloVidaService.sincronizarEstados();
+        return subastaResponseMapper.aResponse(buscar(id));
     }
 
     @Transactional
     public SubastaResponse crear(SubastaRequest solicitud) {
+        return crear(solicitud, null);
+    }
+
+    @Transactional
+    public SubastaResponse crear(SubastaRequest solicitud, Long solicitanteId) {
+        permisoUsuarioService.validarVerificado(
+                solicitanteId,
+                "Solo los usuarios verificados pueden crear nuevas subastas"
+        );
+
         Obra obra = buscarObra(solicitud.obraId());
 
         if (subastaRepository.existsByObraId(obra.getId())) {
@@ -65,11 +85,22 @@ public class SubastaService {
         TipoSubasta tipo = validar(solicitud, obra);
         Subasta subasta = selectorFactory.obtener(tipo).crear(solicitud, obra);
 
-        return SubastaResponse.desde(subastaRepository.save(subasta));
+        return subastaResponseMapper.aResponse(subastaRepository.save(subasta));
     }
 
     @Transactional
     public SubastaResponse actualizar(Long id, SubastaRequest solicitud) {
+        return actualizar(id, solicitud, null);
+    }
+
+    @Transactional
+    public SubastaResponse actualizar(Long id, SubastaRequest solicitud, Long solicitanteId) {
+        permisoUsuarioService.validarVerificado(
+                solicitanteId,
+                "Solo los usuarios verificados pueden actualizar subastas"
+        );
+        // Refleja el calendario antes de validar si aún se puede editar.
+        cicloVidaService.sincronizarEstados();
         Subasta subasta = buscar(id);
 
         if (subasta.getEstado() != EstadoSubasta.PROGRAMADA) {
@@ -96,11 +127,22 @@ public class SubastaService {
         subasta.setTipoIncremento(normalizarTipoIncremento(solicitud.tipoIncremento()));
         subasta.setValorIncremento(solicitud.valorIncremento());
 
-        return SubastaResponse.desde(subastaRepository.save(subasta));
+        return subastaResponseMapper.aResponse(subastaRepository.save(subasta));
     }
 
     @Transactional
     public void eliminar(Long id) {
+        eliminar(id, null);
+    }
+
+    @Transactional
+    public void eliminar(Long id, Long solicitanteId) {
+        permisoUsuarioService.validarVerificado(
+                solicitanteId,
+                "Solo los usuarios verificados pueden eliminar subastas"
+        );
+        // Refleja el calendario antes de validar si aún se puede eliminar.
+        cicloVidaService.sincronizarEstados();
         Subasta subasta = buscar(id);
 
         if (subasta.getEstado() != EstadoSubasta.PROGRAMADA) {

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -41,19 +42,26 @@ public class SubastaController {
     }
 
     @PostMapping
-    public ResponseEntity<SubastaResponse> crear(@Valid @RequestBody SubastaRequest solicitud) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(subastaService.crear(solicitud));
+    public ResponseEntity<SubastaResponse> crear(
+            @RequestHeader(value = "X-Usuario-Id", required = false) Long solicitanteId,
+            @Valid @RequestBody SubastaRequest solicitud) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(subastaService.crear(solicitud, solicitanteId));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<SubastaResponse> actualizar(@PathVariable Long id,
-                                                      @Valid @RequestBody SubastaRequest solicitud) {
-        return ResponseEntity.ok(subastaService.actualizar(id, solicitud));
+    public ResponseEntity<SubastaResponse> actualizar(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-Usuario-Id", required = false) Long solicitanteId,
+            @Valid @RequestBody SubastaRequest solicitud) {
+        return ResponseEntity.ok(subastaService.actualizar(id, solicitud, solicitanteId));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
-        subastaService.eliminar(id);
+    public ResponseEntity<Void> eliminar(
+            @PathVariable Long id,
+            @RequestHeader(value = "X-Usuario-Id", required = false) Long solicitanteId) {
+        subastaService.eliminar(id, solicitanteId);
         return ResponseEntity.noContent().build();
     }
 }

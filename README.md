@@ -51,6 +51,14 @@ mysql -u root < database/subasta_arte.sql
 
 También se puede importar `database/subasta_arte.sql` desde phpMyAdmin.
 
+Para cargar los datos iniciales de la demo (usuarios y obras con imágenes; la sala de subastas queda vacía para crearlas en vivo):
+
+```bash
+mysql -u root subasta_arte < backend/subasta-arte/src/main/resources/seed.sql
+```
+
+El script `seed.sql` limpia todas las tablas, reinicia sus `AUTO_INCREMENT` e inserta únicamente usuarios y obras. Las subastas, pujas y notificaciones se generan durante la demostración. Úsalo solo en desarrollo.
+
 La conexión se configura en `backend/subasta-arte/src/main/resources/application.properties`:
 
 ```properties
@@ -88,11 +96,22 @@ El frontend queda disponible en `http://localhost:5173` y consume la API en `htt
 | :--- | :--- | :--- |
 | `GET` | `/api/obras` | Listar obras |
 | `GET` | `/api/obras/{id}` | Obtener obra |
-| `POST` | `/api/obras` | Crear obra |
+| `POST` | `/api/obras` | Crear obra (`X-Usuario-Id` de un usuario verificado) |
 | `PUT` | `/api/obras/{id}` | Actualizar obra |
 | `DELETE` | `/api/obras/{id}` | Eliminar obra sin subasta |
 | `GET` | `/api/subastas` | Listar subastas (`?estado=PROGRAMADA`) |
 | `GET` | `/api/subastas/{id}` | Obtener subasta |
-| `POST` | `/api/subastas` | Crear subasta con Factory (`NORMAL` o `RESERVA`) |
+| `POST` | `/api/subastas` | Crear subasta con Factory (`NORMAL` o `RESERVA`; `X-Usuario-Id` verificado) |
 | `PUT` | `/api/subastas/{id}` | Actualizar subasta `PROGRAMADA` |
 | `DELETE` | `/api/subastas/{id}` | Eliminar subasta `PROGRAMADA` |
+| `PUT` | `/api/subastas/{id}/activar` | Activar subasta (State) |
+| `PUT` | `/api/subastas/{id}/cerrar` | Cerrar subasta (State) |
+| `PUT` | `/api/subastas/{id}/adjudicar` | Adjudicar y registrar ganador/monto final |
+| `GET` | `/api/subastas/{id}/pujas` | Historial de pujas |
+| `POST` | `/api/subastas/{id}/pujas` | Registrar puja (Proxy + Strategy + Observer; usuario verificado y no propietario) |
+| `GET` | `/api/usuarios` | Listar usuarios |
+| `POST` | `/api/usuarios` | Registrar usuario (`X-Usuario-Id` de un usuario verificado) |
+| `PUT` | `/api/usuarios/{id}/verificar` | Verificar usuario para habilitar pujas |
+| `GET` | `/api/usuarios/{id}/notificaciones` | Notificaciones del usuario |
+
+Las subastas también avanzan solas según `fechaInicio` y `fechaFin` (tarea programada cada 30 s y sincronización al consultar), por lo que `PROGRAMADA` pasa a `ACTIVA` y luego a `CERRADA` sin intervención manual. La adjudicación sigue siendo una acción explícita.

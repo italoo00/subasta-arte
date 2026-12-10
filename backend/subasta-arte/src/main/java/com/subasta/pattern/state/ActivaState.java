@@ -2,12 +2,14 @@ package com.subasta.pattern.state;
 
 import com.subasta.entity.EstadoSubasta;
 import com.subasta.entity.Subasta;
+import com.subasta.exception.NegocioException;
+import org.springframework.http.HttpStatus;
 
 public class ActivaState implements EstadoSubastaState {
 
     @Override
     public void activar(Subasta subasta) {
-        throw new RuntimeException("La subasta ya se encuentra ACTIVA.");
+        throw new NegocioException("La subasta ya se encuentra ACTIVA.", HttpStatus.CONFLICT);
     }
 
     @Override
@@ -17,7 +19,7 @@ public class ActivaState implements EstadoSubastaState {
 
     @Override
     public void adjudicar(Subasta subasta) {
-        throw new RuntimeException("Debes CERRAR la subasta antes de adjudicarla.");
+        throw new NegocioException("Debes CERRAR la subasta antes de adjudicarla.", HttpStatus.CONFLICT);
     }
 
     @Override

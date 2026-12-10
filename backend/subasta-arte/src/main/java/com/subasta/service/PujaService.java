@@ -6,6 +6,7 @@ import com.subasta.entity.EstadoSubasta;
 import com.subasta.entity.Puja;
 import com.subasta.entity.Subasta;
 import com.subasta.entity.Usuario;
+import com.subasta.exception.NegocioException;
 import com.subasta.exception.PujaException;
 import com.subasta.pattern.observer.EventoPuja;
 import com.subasta.pattern.observer.PublicadorPujas;
@@ -30,23 +31,29 @@ public class PujaService {
     private final IPujaService pujaProxy; 
     private final SelectorEstrategiaIncremento selectorEstrategia; 
     private final PublicadorPujas publicadorPujas; 
+    private final SubastaCicloVidaService cicloVidaService;
 
     public PujaService(PujaRepository pujaRepository,
             SubastaRepository subastaRepository,
             UsuarioRepository usuarioRepository,
             IPujaService pujaProxy,
             SelectorEstrategiaIncremento selectorEstrategia,
-            PublicadorPujas publicadorPujas) {
+            PublicadorPujas publicadorPujas,
+            SubastaCicloVidaService cicloVidaService) {
         this.pujaRepository = pujaRepository;
         this.subastaRepository = subastaRepository;
         this.usuarioRepository = usuarioRepository;
         this.pujaProxy = pujaProxy;
         this.selectorEstrategia = selectorEstrategia;
         this.publicadorPujas = publicadorPujas;
+        this.cicloVidaService = cicloVidaService;
     }
 
     @Transactional
     public PujaResponse registrarPuja(Long subastaId, PujaRequest request) {
+        // 0. Sincronizar el calendario antes de validar el estado
+        cicloVidaService.sincronizarEstados();
+
         // 1. Datos obligatorios
         if (request.getUsuarioId() == null || request.getMonto() == null
                 || request.getMonto().signum() <= 0) {
@@ -76,8 +83,9 @@ public class PujaService {
         // 4. Proxy: usuario verificado y no puja por su propia obra
         try {
             pujaProxy.realizarPuja(subastaId, usuario.getId(), request.getMonto().doubleValue());
-        } catch (RuntimeException e) {
-            throw new PujaException(e.getMessage(), HttpStatus.FORBIDDEN);
+        } catch (NegocioException e) {
+            // Conserva el estado real del Proxy (400/403/404) en lugar de aplanarlo a 403
+            throw new PujaException(e.getMessage(), e.getEstado());
         }
 
         // 5.la puja debe llegar al mínimo exigido

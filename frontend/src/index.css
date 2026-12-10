@@ -1,8 +1,17 @@
 :root {
-  font-family: 'Segoe UI', Inter, system-ui, -apple-system, BlinkMacSystemFont,
-    sans-serif;
-  color: #1f2937;
-  background: #f4f1ea;
+  --fuente-editorial: ui-serif, Georgia, 'Times New Roman', serif;
+  --fuente-tecnica: 'Segoe UI', Inter, system-ui, -apple-system,
+    BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --tinta: #242120;
+  --tinta-suave: #6b645c;
+  --papel: #f4f1ea;
+  --papel-claro: #fffdf9;
+  --borde: #ded7cc;
+  --acento: #6b3a4a;
+  --acento-oscuro: #552c3a;
+  font-family: var(--fuente-tecnica);
+  color: var(--tinta);
+  background: var(--papel);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -22,9 +31,7 @@ body,
 body {
   margin: 0;
   min-width: 320px;
-  background:
-    radial-gradient(circle at top left, rgba(180, 140, 84, 0.14), transparent 34rem),
-    #f4f1ea;
+  background: var(--papel);
 }
 
 button,

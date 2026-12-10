@@ -10,12 +10,13 @@ public class UsuarioRequest {
     @Size(min = 3, max = 50, message = "El username debe tener entre 3 y 50 caracteres")
     private String username;
 
-    @NotBlank(message = "El correo electrónico es obligatorio")
     @Email(message = "El correo electrónico no tiene un formato válido")
     private String email;
 
     @Size(min = 4, max = 100, message = "La contraseña debe tener al menos 4 caracteres")
     private String password;
+
+    private Boolean verificado;
 
     public String getUsername() {
         return username;
@@ -39,5 +40,13 @@ public class UsuarioRequest {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public Boolean getVerificado() {
+        return verificado;
+    }
+
+    public void setVerificado(Boolean verificado) {
+        this.verificado = verificado;
     }
 }

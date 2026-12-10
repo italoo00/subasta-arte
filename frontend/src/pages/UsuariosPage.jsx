@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { usuariosApi } from '../api/usuarios'
+import { useUsuarioActivoId } from '../hooks/useUsuarioActivoId'
 import { setUsuarioActivoId } from '../utils/usuarioActivo'
 
 export default function UsuariosPage() {
@@ -9,9 +10,27 @@ export default function UsuariosPage() {
   const [mensaje, setMensaje] = useState('')
 
   const [username, setUsername] = useState('')
-  const [email, setEmail] = useState('')
+  const [verificado, setVerificado] = useState('false')
   const [enviando, setEnviando] = useState(false)
   const [verificandoId, setVerificandoId] = useState(null)
+
+  const usuarioActivoId = useUsuarioActivoId()
+  const usuarioActivo =
+    usuarios.find((usuario) => Number(usuario.id) === usuarioActivoId) ?? null
+  const puedeRegistrar = Boolean(usuarioActivo?.verificado)
+
+  function motivoBloqueo() {
+    if (cargando) {
+      return 'Verificando los permisos de tu cuenta…'
+    }
+    if (!usuarioActivoId) {
+      return 'Elige un usuario verificado en el menú superior para habilitar el registro.'
+    }
+    if (!usuarioActivo) {
+      return 'El usuario activo ya no está disponible. Elige otro en el menú superior.'
+    }
+    return `"${usuarioActivo.username}" no está verificado. Solo los usuarios verificados pueden registrar nuevos participantes.`
+  }
 
   async function cargarUsuarios() {
     try {
@@ -26,7 +45,29 @@ export default function UsuariosPage() {
   }
 
   useEffect(() => {
-    cargarUsuarios()
+    let activo = true
+
+    usuariosApi
+      .listar()
+      .then((datos) => {
+        if (activo) {
+          setUsuarios(Array.isArray(datos) ? datos : [])
+        }
+      })
+      .catch((excepcion) => {
+        if (activo) {
+          setError(excepcion.message)
+        }
+      })
+      .finally(() => {
+        if (activo) {
+          setCargando(false)
+        }
+      })
+
+    return () => {
+      activo = false
+    }
   }, [])
 
   async function manejarRegistro(evento) {
@@ -36,14 +77,19 @@ export default function UsuariosPage() {
     setEnviando(true)
 
     try {
-      const creado = await usuariosApi.crear({
-        username: username.trim(),
-        email: email.trim(),
-      })
+      const creado = await usuariosApi.crear(
+        {
+          username: username.trim(),
+          verificado: verificado === 'true',
+        },
+        usuarioActivoId,
+      )
       setUsername('')
-      setEmail('')
+      setVerificado('false')
       setMensaje(`Usuario "${creado.username}" registrado correctamente.`)
-      setUsuarioActivoId(creado.id)
+      if (!usuarioActivoId) {
+        setUsuarioActivoId(creado.id)
+      }
       await cargarUsuarios()
       window.dispatchEvent(new Event('usuarios-actualizados'))
     } catch (excepcion) {
@@ -56,10 +102,16 @@ export default function UsuariosPage() {
   async function manejarVerificar(id) {
     setError('')
     setMensaje('')
+
+    if (!puedeRegistrar) {
+      setError(motivoBloqueo())
+      return
+    }
+
     setVerificandoId(id)
 
     try {
-      const actualizado = await usuariosApi.verificar(id)
+      const actualizado = await usuariosApi.verificar(id, usuarioActivoId)
       setMensaje(`Usuario "${actualizado.username}" verificado. Ya puede pujar.`)
       await cargarUsuarios()
       window.dispatchEvent(new Event('usuarios-actualizados'))
@@ -90,40 +142,67 @@ export default function UsuariosPage() {
             <h2>Registrar nuevo usuario</h2>
           </div>
 
-          <form onSubmit={manejarRegistro} className="form">
-            <div className="form-group">
-              <label htmlFor="username">Nombre de usuario</label>
-              <input
-                id="username"
-                type="text"
-                placeholder="Ej. antonioguerra"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-                minLength={3}
-              />
-            </div>
+          {puedeRegistrar ? (
+            <form onSubmit={manejarRegistro}>
+              <div className="form-grid">
+                <div className="field full">
+                  <label htmlFor="username">Nombre de usuario</label>
+                  <input
+                    id="username"
+                    type="text"
+                    placeholder="Ej. sofia.mendez"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    required
+                    minLength={3}
+                    maxLength={50}
+                  />
+                  <small className="muted">
+                    El correo de contacto se genera automáticamente a partir del
+                    nombre de usuario.
+                  </small>
+                </div>
 
-            <div className="form-group">
-              <label htmlFor="email">Correo electrónico</label>
-              <input
-                id="email"
-                type="email"
-                placeholder="Ej. antonio@correo.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
+                <div className="field full">
+                  <label htmlFor="verificado">Estado de la cuenta</label>
+                  <select
+                    id="verificado"
+                    value={verificado}
+                    onChange={(e) => setVerificado(e.target.value)}
+                  >
+                    <option value="false">
+                      No verificado — requiere verificación para pujar
+                    </option>
+                    <option value="true">
+                      Verificado — puede pujar y registrar usuarios
+                    </option>
+                  </select>
+                  <small className="muted">
+                    Los usuarios verificados pueden pujar y registrar nuevos
+                    participantes.
+                  </small>
+                </div>
+              </div>
 
-            <button
-              type="submit"
-              className="button button-primary"
-              disabled={enviando}
-            >
-              {enviando ? 'Registrando…' : 'Registrar usuario'}
-            </button>
-          </form>
+              <div className="form-actions">
+                <button
+                  type="submit"
+                  className="button button-primary"
+                  disabled={enviando}
+                >
+                  {enviando ? 'Registrando…' : 'Registrar usuario'}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="empty-state">
+              <strong>
+                Solo los usuarios verificados pueden registrar nuevos
+                participantes
+              </strong>
+              <span>{motivoBloqueo()}</span>
+            </div>
+          )}
         </article>
 
         <article className="card">

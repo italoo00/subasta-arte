@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -23,6 +24,16 @@ public class GlobalExceptionHandler {
     public ResponseEntity<?> manejarPuja(PujaException ex) {
         HttpStatus status = ex.getEstado() != null ? ex.getEstado() : HttpStatus.BAD_REQUEST;
         return construirRespuesta(status, ex.getMessage());
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<?> manejarResponseStatus(ResponseStatusException ex) {
+        HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
+        if (status == null) {
+            status = HttpStatus.BAD_REQUEST;
+        }
+        String mensaje = ex.getReason() != null ? ex.getReason() : status.getReasonPhrase();
+        return construirRespuesta(status, mensaje);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

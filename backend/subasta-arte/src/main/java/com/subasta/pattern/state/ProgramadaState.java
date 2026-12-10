@@ -2,6 +2,8 @@ package com.subasta.pattern.state;
 
 import com.subasta.entity.EstadoSubasta;
 import com.subasta.entity.Subasta;
+import com.subasta.exception.NegocioException;
+import org.springframework.http.HttpStatus;
 
 public class ProgramadaState implements EstadoSubastaState {
 
@@ -12,12 +14,12 @@ public class ProgramadaState implements EstadoSubastaState {
 
     @Override
     public void cerrar(Subasta subasta) {
-        throw new RuntimeException("No se puede cerrar una subasta que aún está PROGRAMADA.");
+        throw new NegocioException("No se puede cerrar una subasta que aún está PROGRAMADA.", HttpStatus.CONFLICT);
     }
 
     @Override
     public void adjudicar(Subasta subasta) {
-        throw new RuntimeException("No se puede adjudicar una subasta que aún está PROGRAMADA.");
+        throw new NegocioException("No se puede adjudicar una subasta que aún está PROGRAMADA.", HttpStatus.CONFLICT);
     }
 
     @Override
